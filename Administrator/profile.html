@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Admin Profile - UniEvent Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+    :root{--card:#ffffff;--muted:#94a3b8}
+    body{background:linear-gradient(180deg,#f8fafc, #ffffff)}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(16,24,40,0.06);}
+    .profile-header{display:flex;gap:20px;align-items:center}
+    .profile-avatar-large{width:88px;height:88px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:var(--white);background:linear-gradient(135deg,var(--primary),var(--secondary));box-shadow:0 6px 18px rgba(17,24,39,0.06)}
+    .profile-layout{display:grid;grid-template-columns:220px 1fr;gap:20px;margin-top:18px}
+    .info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .info-card{background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid #eef5fb;padding:12px;border-radius:10px}
+    .info-key{font-size:0.82rem;color:var(--muted);font-weight:700}
+    .info-value{font-size:1.05rem;font-weight:700;color:var(--dark);margin-top:6px}
+    .profile-sidebar{display:flex;flex-direction:column;gap:8px}
+    .profile-nav-item{padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--muted);transition:all .15s}
+    .profile-nav-item:hover{background:rgba(29,78,216,0.04);color:var(--primary)}
+    .profile-nav-item.active{background:linear-gradient(90deg,rgba(29,78,216,0.08),transparent);color:var(--primary)}
+    .profile-panel{display:none}
+    .profile-panel.active{display:block}
+    .form-group{margin-bottom:12px}
+    .form-label{display:block;margin-bottom:6px;font-weight:700;color:var(--muted);font-size:0.85rem}
+    .form-control{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #e6edf3;background:#fbfdff}
+    .d-flex{display:flex}
+    .justify-between{justify-content:space-between}
+    .mt-3{margin-top:12px}
+    .btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-outline{background:transparent;border:1px solid #e6edf3}
+    @media (max-width:900px){.profile-layout{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <button class="close-sidebar" id="closeSidebar">✕</button>
+        <div class="brand">UniEvent Admin<span>Management Console</span></div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <a href="user_management.html" class="nav-link">User Management</a>
+            <a href="system_logs.html" class="nav-link">System Logs</a>
+            <a href="activity_reports.html" class="nav-link">Activity Reports</a>
+            <a href="platform_settings.html" class="nav-link">Platform Settings</a>
+            <a href="index.html" class="nav-link" style="color:var(--danger); margin-top:auto;" onclick="localStorage.removeItem('uniAdminToken');localStorage.removeItem('uniAdminUser');">Logout</a>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <div style="flex-grow:1;"></div>
+            <div class="admin-profile" id="adminProfileBtn">
+                <div class="avatar" id="small-avatar">Ad</div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Profile Settings</h1>
+                    <p class="page-subtitle">Edit your name, email and change password.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="profile-header">
+                    <div class="profile-avatar-large" id="big-avatar">Ad</div>
+                    <div>
+                        <h2 id="admin-name" style="margin:0; font-size:1.3rem;"></h2>
+                        <div id="admin-email" style="color:var(--text-secondary); margin-top:6px;"></div>
+                    </div>
+                    <div style="margin-left:auto;"><button class="btn btn-outline" onclick="showPanel('edit')">✏️ Edit</button></div>
+                </div>
+
+                <div class="profile-layout">
+                    <div class="profile-sidebar">
+                        <div class="profile-nav-item active" id="pnav-overview" onclick="showPanel('overview')">Overview</div>
+                        <div class="profile-nav-item" id="pnav-edit" onclick="showPanel('edit')">Edit Profile</div>
+                        <div class="profile-nav-item" id="pnav-security" onclick="showPanel('security')">Password & Security</div>
+                    </div>
+
+                    <div>
+                        <div class="profile-panel active" id="panel-overview">
+                            <div style="padding:12px 0;">
+                                <div class="info-grid">
+                                    <div class="info-card">
+                                        <div class="info-key">Name</div>
+                                        <div class="info-value" id="ov-name"></div>
+                                    </div>
+                                    <div class="info-card">
+                                        <div class="info-key">Email</div>
+                                        <div class="info-value" id="ov-email"></div>
+                                    </div>
+                                    <div class="info-card">
+                                        <div class="info-key">Role</div>
+                                        <div class="info-value">Administrator</div>
+                                    </div>
+                                    <div class="info-card">
+                                        <div class="info-key">Admin ID</div>
+                                        <div class="info-value" id="ov-id">—</div>
+                                    </div>
+                                </div>
+
+                                <div style="margin-top:14px; display:flex; gap:8px;">
+                                    <button class="btn btn-outline" onclick="showPanel('edit')">✏️ Edit Profile</button>
+                                    <button class="btn btn-outline" onclick="showPanel('security')">🔒 Change Password</button>
+                                    <button class="btn" style="background:#f97316;color:#fff; margin-left:auto;" onclick="Auth.logout()">Sign Out</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-panel" id="panel-edit">
+                            <form id="editForm" onsubmit="saveProfile(event)">
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label class="form-label">Full Name</label>
+                                        <input class="form-control" id="edit-name" required />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Email</label>
+                                        <input class="form-control" id="edit-email" type="email" required />
+                                    </div>
+                                </div>
+                                <hr style="border:0;border-top:1px solid #eef2f6;margin:12px 0;">
+                                <h4 style="margin:6px 0 10px;font-size:0.95rem;color:var(--muted)">Change Password (optional)</h4>
+                                <div class="form-group">
+                                    <label class="form-label">Current Password</label>
+                                    <input class="form-control" id="edit-curr-pass" type="password" placeholder="Enter current password when changing" />
+                                </div>
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label class="form-label">New Password</label>
+                                        <input class="form-control" id="edit-new-pass" type="password" minlength="8" placeholder="Min. 8 characters" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Confirm New Password</label>
+                                        <input class="form-control" id="edit-conf-pass" type="password" minlength="8" placeholder="Repeat new password" />
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-between mt-3">
+                                    <button type="button" class="btn btn-outline" onclick="showPanel('overview')">Cancel</button>
+                                    <button type="submit" class="btn btn-primary" id="save-btn">Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="profile-panel" id="panel-security">
+                            <form onsubmit="changePassword(event)">
+                                <div class="form-group">
+                                    <label class="form-label">Current Password</label>
+                                    <input class="form-control" id="curr-pass" type="password" required />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">New Password</label>
+                                    <input class="form-control" id="new-pass" type="password" minlength="8" required />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Confirm New Password</label>
+                                    <input class="form-control" id="conf-pass" type="password" minlength="8" required />
+                                </div>
+                                <button class="btn btn-primary" id="pass-btn" type="submit">Update Password</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+    const user = Auth.getUser();
+    if (!user) { location.href = 'index.html'; }
+
+    function populate() {
+        const initials = user.name ? user.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2) : 'Ad';
+        document.getElementById('big-avatar').textContent = initials;
+        document.getElementById('small-avatar').textContent = initials;
+        document.getElementById('admin-name').textContent = user.name || '';
+        document.getElementById('admin-email').textContent = user.email || '';
+        document.getElementById('ov-name').textContent = user.name || '';
+        document.getElementById('ov-email').textContent = user.email || '';
+        document.getElementById('edit-name').value = user.name || '';
+        document.getElementById('edit-email').value = user.email || '';
+        // Optional fields if available
+        const idEl = document.getElementById('ov-id');
+        if (idEl) idEl.textContent = user.id ? user.id : '—';
+    }
+    populate();
+
+    function showPanel(name) {
+        ['overview','edit','security'].forEach(p=>{
+            const panel = document.getElementById('panel-'+p);
+            const nav = document.getElementById('pnav-'+p);
+            if (panel) panel.classList.toggle('active', p===name);
+            if (nav) nav.classList.toggle('active', p===name);
+        });
+    }
+
+    async function saveProfile(e) {
+        e.preventDefault();
+        const name = document.getElementById('edit-name').value.trim();
+        const email = document.getElementById('edit-email').value.trim();
+        const curr = document.getElementById('edit-curr-pass').value;
+        const np = document.getElementById('edit-new-pass').value;
+        const conf = document.getElementById('edit-conf-pass').value;
+
+        if (np || conf) {
+            if (np.length < 8) { alert('New password must be at least 8 characters'); return; }
+            if (np !== conf) { alert('New passwords do not match'); return; }
+            // Recommend current password, but backend update.php does not strictly require it
+        }
+
+        const btn = document.getElementById('save-btn'); btn.disabled = true; btn.textContent = 'Saving…';
+        try {
+            const payload = { id: user.id, name, email, role: 'admin', department: '' };
+            if (np) payload.password = np;
+
+            const res = await fetch('backend/api/users/update.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + user.token },
+                body: JSON.stringify(payload)
+            });
+            const data = await Auth.handleResponse(res);
+            if (!data.success) throw new Error(data.message || 'Update failed');
+
+            // Update local user info
+            const updated = { ...user, name, email };
+            Auth.setUser(updated, user.token);
+            showPanel('overview');
+            setTimeout(() => location.reload(), 500);
+        } catch (err) {
+            alert(err.message || 'Error');
+        } finally { btn.disabled = false; btn.textContent = 'Save Changes'; }
+    }
+
+    async function changePassword(e) {
+        e.preventDefault();
+        const cp = document.getElementById('curr-pass').value;
+        const np = document.getElementById('new-pass').value;
+        const conf = document.getElementById('conf-pass').value;
+        if (np !== conf) { alert('Passwords do not match'); return; }
+        const btn = document.getElementById('pass-btn'); btn.disabled = true; btn.textContent = 'Updating…';
+        try {
+            const res = await fetch('backend/api/users/update.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + user.token },
+                body: JSON.stringify({ id: user.id, name: user.name, email: user.email, role: 'admin', password: np })
+            });
+            const data = await Auth.handleResponse(res);
+            if (!data.success) throw new Error(data.message || 'Password change failed');
+            alert('Password updated successfully');
+            document.getElementById('curr-pass').value=''; document.getElementById('new-pass').value=''; document.getElementById('conf-pass').value='';
+        } catch (err) { alert(err.message || 'Error'); }
+        finally { btn.disabled = false; btn.textContent = 'Update Password'; }
+    }
+    </script>
+</body>
+</html>

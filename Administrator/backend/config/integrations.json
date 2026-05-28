@@ -1,0 +1,12 @@
+[
+    {
+        "name": "Remotive Jobs",
+        "type": "careers",
+        "endpoint": "https://remotive.com/api/remote-jobs"
+    },
+    {
+        "name": "Local Scholarships Sample",
+        "type": "scholarships",
+        "endpoint": "/Student/backend/api/scholarships/list.php"
+    }
+]

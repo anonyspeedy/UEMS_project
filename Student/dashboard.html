@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dashboard – UniEvents | Student Portal</title>
+  <meta name="description" content="Your personal student dashboard for the Addis Ababa University Event Management System." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .welcome-banner {
+      background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(6,182,212,0.15));
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: var(--radius-xl);
+      padding: 2rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-banner::before {
+      content: '🎓';
+      position: absolute;
+      right: 2rem;
+      font-size: 8rem;
+      opacity: 0.07;
+      pointer-events: none;
+    }
+    .welcome-banner h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .welcome-banner p { color: var(--text-secondary); font-size: 0.95rem; }
+    .notification-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    .notification-item:hover { background: var(--bg-card-hover); }
+    .notif-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .notif-icon.green  { background: rgba(16,185,129,0.18); }
+    .notif-icon.purple { background: rgba(124,58,237,0.18); }
+    .notif-icon.amber  { background: rgba(245,158,11,0.18); }
+    .notif-text { font-size: 0.88rem; color: var(--text-primary); }
+    .notif-time { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
+    .quick-action-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .quick-action-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(124,58,237,0.35);
+    }
+    .qa-icon {
+      width: 56px; height: 56px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.7rem;
+    }
+    .qa-title { font-weight: 700; font-size: 0.95rem; }
+    .qa-desc  { font-size: 0.82rem; color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div id="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">🎓</div>
+      UniEvents
+    </div>
+    <div class="nav-links">
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="events.html">Events</a>
+      <a href="create_event.html">Create Event</a>
+      <a href="my_events.html">My Events</a>
+      <a href="career_opportunities.html">Careers</a>
+    </div>
+    <div class="nav-actions">
+      <div class="nav-avatar" id="nav-avatar" title="Profile" onclick="window.location.href='profile.html'"></div>
+      <button class="btn btn-ghost btn-sm" onclick="Auth.logout()">Sign Out</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav-overlay" id="nav-overlay" onclick="closeMobileNav()"></div>
+  <div class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-header">
+      <div class="mobile-nav-brand"><span>🎓</span> UniEvents</div>
+      <button class="mobile-nav-close" onclick="closeMobileNav()">✕</button>
+    </div>
+    <div class="mobile-nav-section">Navigation</div>
+    <a href="dashboard.html" class="active">🏠 Dashboard</a>
+    <a href="events.html">📅 Browse Events</a>
+    <a href="create_event.html">✏️ Create Event</a>
+    <a href="my_events.html">📋 My Events</a>
+    <a href="career_opportunities.html">💼 Careers</a>
+    <a href="profile.html">👤 Profile</a>
+    <div class="mobile-nav-footer">
+      <div class="mobile-nav-item" onclick="Auth.logout()" style="color:var(--danger);">🚪 Sign Out</div>
+    </div>
+  </div>
+
+  <div class="page-wrapper">
+    <div class="container">
+
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1 id="welcome-heading">Good morning! 👋</h1>
+          <p id="welcome-sub">Here's what's happening on campus today.</p>
+        </div>
+        <button class="btn btn-primary" onclick="window.location.href='create_event.html'">
+          + Create Event
+        </button>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="grid-stats mb-4">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-purple">📅</div>
+          <div>
+            <div class="stat-value" id="stat-upcoming">6</div>
+            <div class="stat-label">Upcoming Events</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-cyan">✅</div>
+          <div>
+            <div class="stat-value" id="stat-registered">0</div>
+            <div class="stat-label">Registered</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-green">📋</div>
+          <div>
+            <div class="stat-value" id="stat-submitted">2</div>
+            <div class="stat-label">My Proposals</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-amber">🔔</div>
+          <div>
+            <div class="stat-value" id="stat-notifications">0</div>
+            <div class="stat-label">Notifications</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Grid -->
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:2rem;align-items:start;" id="main-grid">
+
+        <!-- Left: Upcoming Events -->
+        <div>
+          <div class="section-header">
+            <h2 class="section-title">Upcoming <span>Events</span></h2>
+            <a href="events.html" class="btn btn-ghost btn-sm">See All →</a>
+          </div>
+          <div class="grid-events" id="upcoming-events-grid"></div>
+        </div>
+
+        <!-- Right: Notifications + Quick Actions -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+          <!-- Notifications -->
+          <div class="card">
+            <div class="section-header mb-2">
+              <h3 style="font-weight:700;font-size:1rem;">🔔 Notifications</h3>
+              <button class="btn btn-ghost btn-sm">Mark all read</button>
+            </div>
+            <div id="notification-list" style="display:flex;flex-direction:column;gap:0.75rem;">
+              <div class="notification-item" id="notif-placeholder">
+                <div class="notif-icon purple">⏳</div>
+                <div>
+                  <div class="notif-text">Loading your latest notifications…</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card">
+            <h3 style="font-weight:700;font-size:1rem;margin-bottom:1rem;">⚡ Quick Actions</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+              <div class="quick-action-card" onclick="window.location.href='create_event.html'">
+                <div class="qa-icon" style="background:rgba(124,58,237,0.2);">✏️</div>
+                <div class="qa-title">Create Event</div>
+                <div class="qa-desc">Submit a proposal</div>
+              </div>
+              <div class="quick-action-card" onclick="window.location.href='events.html'">
+                <div class="qa-icon" style="background:rgba(6,182,212,0.2);">🔍</div>
+                <div class="qa-title">Browse Events</div>
+                <div class="qa-desc">Find &amp; register</div>
+              </div>
+              <div class="quick-action-card" onclick="window.location.href='my_events.html'">
+                <div class="qa-icon" style="background:rgba(16,185,129,0.2);">📋</div>
+                <div class="qa-title">My Events</div>
+                <div class="qa-desc">Track proposals</div>
+              </div>
+              <div class="quick-action-card" onclick="window.location.href='profile.html'">
+                <div class="qa-icon" style="background:rgba(245,158,11,0.2);">👤</div>
+                <div class="qa-title">Profile</div>
+                <div class="qa-desc">Edit settings</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div><!-- /main-grid -->
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    // Require auth
+    const user = Auth.requireAuth();
+    renderNavUser();
+
+    // Set welcome message
+    const hour = new Date().getHours();
+    const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('welcome-heading').textContent = `${greet}, ${user.name.split(' ')[0]}! 👋`;
+    document.getElementById('welcome-sub').textContent = `Here's what's happening on campus.`;
+
+    const token = user.token || '';
+
+    async function loadNotifications() {
+      try {
+        const res = await fetch('backend/api/notifications/list.php', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        const list = document.getElementById('notification-list');
+        const stat = document.getElementById('stat-notifications');
+
+        if (!data.success || !Array.isArray(data.data)) {
+          list.innerHTML = '<div class="notification-item"><div class="notif-icon amber">⚠️</div><div><div class="notif-text">Unable to load notifications.</div></div></div>';
+          stat.textContent = '0';
+          return;
+        }
+
+        const notifications = data.data;
+        stat.textContent = notifications.length;
+
+        if (notifications.length === 0) {
+          list.innerHTML = '<div class="notification-item"><div class="notif-icon purple">ℹ️</div><div><div class="notif-text">No new approvals or rejections yet. Keep checking back here.</div></div></div>';
+          return;
+        }
+
+        list.innerHTML = notifications.map(note => `
+          <div class="notification-item">
+            <div class="notif-icon ${note.status === 'approved' ? 'green' : 'amber'}">${note.status === 'approved' ? '✅' : '❌'}</div>
+            <div>
+              <div class="notif-text">Your event <strong>"${note.title}"</strong> was <span style="color:${note.status === 'approved' ? '#34D399' : '#EF4444'};">${note.status}</span> by ${note.approved_by || 'faculty advisor'}.</div>
+              <div class="notif-time">${note.updated_at_display}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        document.getElementById('notification-list').innerHTML = '<div class="notification-item"><div class="notif-icon amber">⚠️</div><div><div class="notif-text">Network error loading notifications.</div></div></div>';
+        document.getElementById('stat-notifications').textContent = '0';
+      }
+    }
+
+    setInterval(loadNotifications, 10000);
+    loadNotifications();
+
+    const catEmojis = { Technology:'💻', Cultural:'🎭', Career:'🚀', Arts:'🎨', Sports:'⚽', Wellbeing:'🧠', Academic:'📚', Social:'🤝', General:'📅' };
+    const catGrads  = {
+      Technology:'linear-gradient(135deg,#7C3AED,#3B82F6)',
+      Cultural:'linear-gradient(135deg,#F59E0B,#EF4444)',
+      Career:'linear-gradient(135deg,#10B981,#06B6D4)',
+      Arts:'linear-gradient(135deg,#EC4899,#8B5CF6)',
+      Sports:'linear-gradient(135deg,#3B82F6,#6366F1)',
+      Wellbeing:'linear-gradient(135deg,#A78BFA,#06B6D4)',
+      Academic:'linear-gradient(135deg,#6366F1,#7C3AED)',
+      Social:'linear-gradient(135deg,#F97316,#EF4444)',
+      General:'linear-gradient(135deg,#64748b,#94a3b8)'
+    };
+
+    function renderDbEventCard(ev) {
+      const dateStr = new Date(ev.date).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+      const fillPct = ev.expected_size > 0 ? Math.min(100, Math.round((ev.registration_count / ev.expected_size) * 100)) : 0;
+      const emoji   = catEmojis[ev.category] || '📅';
+      const grad    = catGrads[ev.category]  || catGrads.General;
+      return `
+        <div class="event-card">
+          <div class="event-card-banner">
+            <div class="event-card-banner-inner" style="background:${grad}">${emoji}</div>
+          </div>
+          <div class="event-card-body">
+            <div class="event-card-date">📅 ${dateStr} · ${ev.time ? ev.time.slice(0,5) : ''}</div>
+            <div class="event-card-title">${ev.title}</div>
+            <div class="mb-2">
+              <div class="progress-bar"><div class="progress-fill" style="width:${fillPct}%"></div></div>
+            </div>
+            <div class="event-card-footer">
+              <span class="badge badge-primary">${ev.category}</span>
+              <a href="events.html" class="btn btn-ghost btn-sm">Details</a>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function loadDashboardData() {
+      try {
+        // 1. Fetch Approved Events
+        const eventsRes = await fetch('backend/api/events/list_approved.php', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const eventsData = await eventsRes.json();
+        if (eventsData.success) {
+          const events = eventsData.data || [];
+          document.getElementById('stat-upcoming').textContent = events.length;
+          const grid = document.getElementById('upcoming-events-grid');
+          grid.innerHTML = events.slice(0, 6).map(ev => renderDbEventCard(ev)).join('');
+          if (events.length === 0) {
+            grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--text-muted);">No upcoming events yet.</p>';
+          }
+        }
+
+        // 2. Fetch My Proposals
+        const proposalsRes = await fetch('backend/api/events/my_proposals.php', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const proposalsData = await proposalsRes.json();
+        if (proposalsData.success) {
+          document.getElementById('stat-submitted').textContent = (proposalsData.data || []).length;
+        }
+
+        // 3. Fetch My Registrations
+        const regsRes = await fetch('backend/api/registrations/my_registrations.php', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const regsData = await regsRes.json();
+        if (regsData.success) {
+          document.getElementById('stat-registered').textContent = (regsData.data || []).length;
+        }
+
+      } catch (err) {
+        console.error('Dashboard data error:', err);
+      }
+    }
+
+    loadDashboardData();
+  </script>
+  <script>
+    function toggleMobileNav() {
+      const nav = document.getElementById('mobile-nav');
+      const overlay = document.getElementById('nav-overlay');
+      const btn = document.getElementById('hamburger');
+      const isOpen = nav.classList.toggle('open');
+      overlay.style.display = isOpen ? 'block' : 'none';
+      setTimeout(() => overlay.classList.toggle('open', isOpen), 10);
+      btn.classList.toggle('open', isOpen);
+    }
+    function closeMobileNav() {
+      document.getElementById('mobile-nav').classList.remove('open');
+      const o = document.getElementById('nav-overlay');
+      o.classList.remove('open');
+      setTimeout(() => o.style.display = 'none', 250);
+      document.getElementById('hamburger').classList.remove('open');
+    }
+  </script>
+</body>
+</html>

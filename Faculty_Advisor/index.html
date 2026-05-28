@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Faculty Login – UniEvents | Addis Ababa University</title>
+  <meta name="description" content="Sign in to the Addis Ababa University Event Management System as Faculty Advisor." />
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #a855f7;
+      --bg-dark: #ffffff; /* page background (white for faculty login) */
+      --text-main: #0f172a; /* dark text */
+      --text-muted: #6b7280;
+      --glass: rgba(0,0,0,0.03);
+      --glass-border: rgba(0,0,0,0.06);
+      --card-bg: #ffffff;
+      --radius: 24px;
+      --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated Mesh Background — hidden on white login */
+    .bg-mesh { display: none; }
+
+    @keyframes meshAnim {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.2) rotate(5deg); }
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 480px;
+      padding: 2rem;
+      z-index: 1;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 3rem 2.5rem;
+      box-shadow: 0 8px 24px rgba(16,24,40,0.06);
+      color: var(--text-main);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .brand-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+      color: white;
+    }
+
+    .brand h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(to right, #fff, #94a3b8);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      margin-left: 0.25rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 1.25rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input-field {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #e6e6e6;
+      border-radius: 14px;
+      padding: 0.875rem 1.25rem 0.875rem 3.25rem;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    .input-field:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(99,102,241,0.06);
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 1.25rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .password-toggle:hover {
+      color: white;
+    }
+
+    .form-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      font-size: 0.875rem;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .remember-me input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+    }
+
+    .forgot-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .forgot-link:hover {
+      color: var(--accent);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 2rem 0;
+      color: var(--text-muted);
+      font-size: 0.825rem;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--glass-border);
+    }
+
+    .divider span {
+      padding: 0 1rem;
+    }
+
+    .demo-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid #e6e6e6;
+      color: var(--text-main);
+      border-radius: 14px;
+      padding: 0.875rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .demo-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: white;
+    }
+
+    .footer-text {
+      text-align: center;
+      margin-top: 2rem;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .footer-text a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Toast styles */
+    #toast-container {
+      position: fixed;
+      top: 2rem;
+      right: 2rem;
+      z-index: 1000;
+    }
+
+    .toast {
+      background: #ffffff;
+      border: 1px solid #e6e6e6;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 8px 20px rgba(16,24,40,0.06);
+      animation: slideInRight 0.3s ease-out;
+      color: var(--text-main);
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .toast.success { border-left: 4px solid #10b981; }
+    .toast.danger { border-left: 4px solid #ef4444; }
+    .toast.info { border-left: 4px solid #3b82f6; }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  
+  <div id="toast-container"></div>
+
+  <div class="login-container">
+    <div class="glass-card">
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="graduation-cap" size="32"></i>
+        </div>
+        <h1>UniEvents</h1>
+        <p>Faculty Advisor Portal</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Faculty Email</label>
+          <div class="input-wrapper">
+            <i data-lucide="mail" class="input-icon" size="18"></i>
+            <input id="login-email" class="input-field" type="email" placeholder="advisor@aau.edu.et" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrapper">
+            <i data-lucide="lock" class="input-icon" size="18"></i>
+            <input id="login-password" class="input-field" type="password" placeholder="••••••••" required />
+            <i data-lucide="eye" class="password-toggle" size="18" onclick="togglePass('login-password')"></i>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="remember-me">
+            <input type="checkbox" />
+            <span>Remember me</span>
+          </label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="submit-btn" id="login-btn">
+          Sign In
+          <i data-lucide="arrow-right" size="18"></i>
+        </button>
+      </form>
+
+      <div class="divider">
+        <span>or</span>
+      </div>
+
+      <button class="demo-btn" onclick="demoLogin()">
+        Sign in as Demo Faculty
+      </button>
+
+      <div class="footer-text">
+        Having trouble? <a href="#">Contact Support</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      
+      let icon = 'info';
+      if(type === 'success') icon = 'check-circle';
+      if(type === 'danger') icon = 'alert-circle';
+
+      toast.innerHTML = `
+        <i data-lucide="${icon}" size="20"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function togglePass(id) {
+      const el = document.getElementById(id);
+      const icon = event.currentTarget;
+      if (el.type === 'password') {
+        el.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        el.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email    = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      if (!email || !password) return;
+
+      const btn = document.getElementById('login-btn');
+      const originalContent = btn.innerHTML;
+      btn.disabled = true; 
+      btn.innerHTML = 'Signing in...';
+
+      try {
+        const res = await fetch('backend/api/auth/login.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Login failed');
+
+        if (typeof Auth !== 'undefined') {
+          Auth.setUser({
+              token: data.data.token,
+              ...data.data.user
+          });
+        }
+        
+        showToast('Welcome back! Redirecting...', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 800);
+      } catch (err) {
+        showToast(err.message, 'danger');
+        btn.disabled = false;
+        btn.innerHTML = originalContent;
+      }
+    }
+
+    function demoLogin() {
+      if (typeof Auth !== 'undefined') {
+        Auth.setUser({ name: 'Dr. Abebe Kebede', email: 'abebe@aau.edu.et', role: 'Faculty', dept: 'Computer Science' });
+      }
+      showToast('Demo login successful! Redirecting...', 'success');
+      setTimeout(() => window.location.href = 'dashboard.html', 800);
+    }
+
+    // Redirect if already logged in
+    if (typeof Auth !== 'undefined' && Auth.getUser()) window.location.href = 'dashboard.html';
+  </script>
+</body>
+</html>

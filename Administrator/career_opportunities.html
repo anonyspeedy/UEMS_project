@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career &amp; Opportunities - Admin Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <button class="close-sidebar" id="closeSidebar">✕</button>
+        <div class="brand">UniEvent Admin<span>Management Console</span></div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <a href="user_management.html" class="nav-link">User Management</a>
+            <a href="system_logs.html" class="nav-link">System Logs</a>
+            <a href="career_opportunities.html" class="nav-link active">Career &amp; Opportunities</a>
+            <a href="activity_reports.html" class="nav-link">Activity Reports</a>
+            <a href="platform_settings.html" class="nav-link" style="margin-top:20px;">Platform Settings</a>
+            <a href="index.html" class="nav-link" style="color:var(--danger); margin-top:auto;" onclick="localStorage.removeItem('uniAdminToken');localStorage.removeItem('uniAdminUser');">Logout</a>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <div style="flex-grow:1;"></div>
+            <div class="admin-profile">
+                <div class="avatar">Ad</div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Career &amp; Opportunities Hub</h1>
+                    <p class="page-subtitle">Manage automated aggregation of scholarships, internships, and job market trends for personalized student recommendations.</p>
+                </div>
+                <button class="btn btn-primary" onclick="alert('Synchronizing external APIs...')">⟳ Sync Aggregator Now</button>
+            </div>
+
+            <div class="dashboard-grid">
+                
+                <!-- Scholarship & Internship Aggregator -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">💼 Aggregated Opportunities</div>
+                        <span style="font-size: 0.8rem; background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 12px; font-weight:600;">ACTIVE</span>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <h3>142</h3>
+                            <p>Internships</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3 style="color: var(--secondary)">38</h3>
+                            <p>Scholarships</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3 style="color: var(--warning)">Ongoing</h3>
+                            <p>API Sync</p>
+                        </div>
+                    </div>
+                    <ul class="list-group" style="flex-grow:1; border-top: 1px solid #f1f5f9;">
+                        <li class="list-item">
+                            <div>
+                                <div class="job-title">Software Engineering Intern (Summer)</div>
+                                <div class="job-meta">Source: LinkedIn API • Tag: Computer Science</div>
+                            </div>
+                            <span style="font-size:0.8rem; color:var(--gray);">Fetched 2h ago</span>
+                        </li>
+                        <li class="list-item">
+                            <div>
+                                <div class="job-title">Global Leaders Scholarship</div>
+                                <div class="job-meta">Source: Education.org • Tag: All Departments</div>
+                            </div>
+                            <span style="font-size:0.8rem; color:var(--gray);">Fetched 5h ago</span>
+                        </li>
+                        <li class="list-item">
+                            <div>
+                                <div class="job-title">Marketing Associate Internship</div>
+                                <div class="job-meta">Source: Glassdoor • Tag: Business Admin</div>
+                            </div>
+                            <span style="font-size:0.8rem; color:var(--gray);">Fetched 1d ago</span>
+                        </li>
+                    </ul>
+                    <div style="padding: 16px; border-top: 1px solid #f1f5f9; text-align: center;">
+                        <button class="btn btn-outline" style="width:100%;">View All Opportunities</button>
+                    </div>
+                </div>
+
+                <!-- Job Market Trend Analysis -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📈 Job Market Trends &amp; Skill Demand</div>
+                        <button class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem;">Filter by Dept</button>
+                    </div>
+                    <p style="padding: 20px 24px 0; font-size: 0.9rem; color: var(--gray);">Most frequently required skills and emerging fields in the current job market, used for recommendations.</p>
+                    
+                    <div class="trend-bar-container">
+                        <div class="trend-item">
+                            <div class="trend-header"><span>Artificial Intelligence / Machine Learning</span><span>High Demand</span></div>
+                            <div class="trend-bar-bg"><div class="trend-bar-fill purple" style="width: 92%;"></div></div>
+                        </div>
+                        <div class="trend-item">
+                            <div class="trend-header"><span>Data Science &amp; Analytics</span><span>High Demand</span></div>
+                            <div class="trend-bar-bg"><div class="trend-bar-fill" style="width: 85%;"></div></div>
+                        </div>
+                        <div class="trend-item">
+                            <div class="trend-header"><span>Cloud Computing (AWS, Azure)</span><span>Steady</span></div>
+                            <div class="trend-bar-bg"><div class="trend-bar-fill" style="width: 78%;"></div></div>
+                        </div>
+                        <div class="trend-item">
+                            <div class="trend-header"><span>Digital Marketing &amp; SEO</span><span>Growing</span></div>
+                            <div class="trend-bar-bg"><div class="trend-bar-fill" style="width: 65%;"></div></div>
+                        </div>
+                        <div class="trend-item">
+                            <div class="trend-header"><span>Project Management (Agile/Scrum)</span><span>Steady</span></div>
+                            <div class="trend-bar-bg"><div class="trend-bar-fill" style="width: 60%;"></div></div>
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 16px 24px; background: #f8fafc; border-top: 1px solid #f1f5f9; margin-top: auto;">
+                        <p style="font-size: 0.85rem; color: var(--dark-light); line-height: 1.5;"><strong>Recommendation Engine:</strong> The system automatically suggests events and electives to students based on these trends and their academic profiles to bridge the gap between learning and real-world demand.</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

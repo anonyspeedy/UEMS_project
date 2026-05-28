@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>My Events – UniEvents | Student Portal</title>
+  <meta name="description" content="Track all your event proposals, registrations and attendance history." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .tab-row {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+    }
+    .tab-item {
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .tab-item.active { color: var(--primary-light); border-bottom-color: var(--primary); }
+    .tab-item:hover  { color: var(--text-primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .status-pending  { background: rgba(245,158,11,0.15); color: #FCD34D; }
+    .status-approved { background: rgba(16,185,129,0.15); color: #34D399; }
+    .status-rejected { background: rgba(239,68,68,0.15);  color: #FCA5A5; }
+    .status-draft    { background: rgba(255,255,255,0.08); color: var(--text-muted); }
+    .empty-state {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-secondary);
+    }
+    .empty-state .es-icon { font-size: 3rem; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div id="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">🎓</div>
+      UniEvents
+    </div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="events.html">Events</a>
+      <a href="create_event.html">Create Event</a>
+      <a href="my_events.html" class="active">My Events</a>
+      <a href="career_opportunities.html">Careers</a>
+      
+    </div>
+    <div class="nav-actions">
+      <div class="nav-avatar" id="nav-avatar" onclick="window.location.href='profile.html'"></div>
+      <button class="btn btn-ghost btn-sm" onclick="Auth.logout()">Sign Out</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav-overlay" id="nav-overlay" onclick="closeMobileNav()"></div>
+  <div class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-header">
+      <div class="mobile-nav-brand"><span>🎓</span> UniEvents</div>
+      <button class="mobile-nav-close" onclick="closeMobileNav()">✕</button>
+    </div>
+    <div class="mobile-nav-section">Navigation</div>
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="events.html">📅 Browse Events</a>
+    <a href="create_event.html">✏️ Create Event</a>
+    <a href="my_events.html" class="active">📋 My Events</a>
+    <a href="career_opportunities.html">💼 Careers</a>
+    
+    <a href="profile.html">👤 Profile</a>
+    <div class="mobile-nav-footer">
+      <div class="mobile-nav-item" onclick="Auth.logout()" style="color:var(--danger);">🚪 Sign Out</div>
+    </div>
+  </div>
+
+  <div class="page-wrapper">
+    <div class="container">
+
+      <div class="section-header mb-3">
+        <div>
+          <h1 style="font-family:'Outfit',sans-serif;font-size:1.75rem;font-weight:800;">My Events</h1>
+          <p style="color:var(--text-secondary);margin-top:4px;">Manage your proposals and track registrations</p>
+        </div>
+        <a href="create_event.html" class="btn btn-primary">+ New Proposal</a>
+      </div>
+
+      <!-- Quick stats row -->
+      <div class="grid-stats mb-4" style="grid-template-columns:repeat(3,1fr);">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-amber">⏳</div>
+          <div><div class="stat-value" id="stat-pending">0</div><div class="stat-label">Pending</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-green">✅</div>
+          <div><div class="stat-value" id="stat-approved">0</div><div class="stat-label">Approved</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-purple">📋</div>
+          <div><div class="stat-value" id="stat-registered">0</div><div class="stat-label">Registered For</div></div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-row">
+        <div class="tab-item active" id="tab-proposals" onclick="switchTab('proposals')">📋 My Proposals</div>
+        <div class="tab-item" id="tab-registered"       onclick="switchTab('registered')">✅ Registered Events</div>
+        <div class="tab-item" id="tab-history"          onclick="switchTab('history')">📚 Attendance History</div>
+      </div>
+
+      <!-- Tab: Proposals -->
+      <div class="tab-panel active" id="panel-proposals">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="proposals-tbody">
+              <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Registered -->
+      <div class="tab-panel" id="panel-registered">
+        <div id="registered-grid" class="grid-events"></div>
+        <div class="empty-state hidden" id="empty-registered">
+          <div class="es-icon">🎟️</div>
+          <h3 style="font-family:'Outfit',sans-serif;font-size:1.2rem;margin-bottom:8px;">No registrations yet</h3>
+          <p>Browse events and register for ones that interest you.</p>
+          <a href="events.html" class="btn btn-primary mt-3">Browse Events</a>
+        </div>
+      </div>
+
+      <!-- Tab: History -->
+      <div class="tab-panel" id="panel-history">
+        <div id="history-table-wrap" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Organizer</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text-muted);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty-state hidden" id="empty-history">
+          <div class="es-icon">📚</div>
+          <h3 style="font-family:'Outfit',sans-serif;font-size:1.2rem;margin-bottom:8px;">No history yet</h3>
+          <p>Events you register for will appear here.</p>
+          <a href="events.html" class="btn btn-primary mt-3">Browse Events</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Rate Modal -->
+  <div class="modal-overlay" id="rate-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">⭐ Rate this Event</div>
+        <button class="modal-close" onclick="closeModal('rate-modal')">✕</button>
+      </div>
+      <p style="color:var(--text-secondary);margin-bottom:1.25rem;">Leadership &amp; Networking Night</p>
+      <div style="text-align:center;margin-bottom:1.25rem;">
+        <div id="star-row" style="font-size:2.5rem;cursor:pointer;display:flex;gap:8px;justify-content:center;">
+          <span class="star" data-v="1" onclick="setRating(1)">☆</span>
+          <span class="star" data-v="2" onclick="setRating(2)">☆</span>
+          <span class="star" data-v="3" onclick="setRating(3)">☆</span>
+          <span class="star" data-v="4" onclick="setRating(4)">☆</span>
+          <span class="star" data-v="5" onclick="setRating(5)">☆</span>
+        </div>
+        <div id="rating-label" style="font-size:0.9rem;color:var(--text-muted);margin-top:8px;">Click a star to rate</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your feedback (optional)</label>
+        <textarea class="form-control" rows="3" placeholder="Share your experience…"></textarea>
+      </div>
+      <div class="d-flex gap-2 justify-between mt-2">
+        <button class="btn btn-outline" onclick="closeModal('rate-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitRating()">Submit Rating</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    Auth.requireAuth();
+    renderNavUser();
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"})[m];
+      });
+    }
+
+    const user = Auth.getUser();
+    const token = user?.token || '';
+    const catEmojis = { Technology:'💻', Cultural:'🎭', Career:'🚀', Arts:'🎨', Sports:'⚽', Wellbeing:'🧠', Academic:'📚', Social:'🤝', General:'📅' };
+    const catGrads  = {
+      Technology:'linear-gradient(135deg,#7C3AED,#3B82F6)',
+      Cultural:'linear-gradient(135deg,#F59E0B,#EF4444)',
+      Career:'linear-gradient(135deg,#10B981,#06B6D4)',
+      Arts:'linear-gradient(135deg,#EC4899,#8B5CF6)',
+      Sports:'linear-gradient(135deg,#3B82F6,#6366F1)',
+      Wellbeing:'linear-gradient(135deg,#A78BFA,#06B6D4)',
+      Academic:'linear-gradient(135deg,#6366F1,#7C3AED)',
+      Social:'linear-gradient(135deg,#F97316,#EF4444)',
+      General:'linear-gradient(135deg,#64748b,#94a3b8)'
+    };
+
+    let myRegistrations = [];
+
+    function switchTab(name) {
+      ['proposals','registered','history'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === name);
+        document.getElementById(`panel-${t}`).classList.toggle('active', t === name);
+      });
+      if (name === 'history') renderHistory();
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('history-tbody');
+      const empty = document.getElementById('empty-history');
+      if (myRegistrations.length === 0) {
+        document.getElementById('history-table-wrap').classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+      document.getElementById('history-table-wrap').classList.remove('hidden');
+      empty.classList.add('hidden');
+      tbody.innerHTML = myRegistrations.map(ev => {
+        const date = new Date(ev.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+        return `<tr>
+          <td><div style="font-weight:600;">${ev.title}</div><div style="font-size:0.8rem;color:var(--text-muted);">By ${ev.organizer_name || 'Unknown'}</div></td>
+          <td style="color:var(--text-secondary);font-size:0.88rem;">${date}</td>
+          <td><span class="badge badge-primary">${ev.category}</span></td>
+          <td style="color:var(--text-secondary);font-size:0.88rem;">${ev.location || '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ── Load Proposals ──────────────────────────────────────────────
+    async function loadProposals() {
+      const tbody = document.getElementById('proposals-tbody');
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">Loading…</td></tr>';
+      try {
+        const res  = await fetch('backend/api/events/my_proposals.php', { headers:{ 'Authorization':'Bearer '+token } });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message);
+        const events = data.data || [];
+        const pending  = events.filter(e => e.status === 'pending').length;
+        const approved = events.filter(e => e.status === 'approved').length;
+        document.getElementById('stat-pending').textContent  = pending;
+        document.getElementById('stat-approved').textContent = approved;
+        if (events.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-muted);">No proposals yet. <a href="create_event.html" style="color:var(--primary-light);">Create one!</a></td></tr>';
+          return;
+        }
+        tbody.innerHTML = events.map(ev => {
+          const date = new Date(ev.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+          const created = ev.created_at ? new Date(ev.created_at).toLocaleDateString() : '';
+          let statusHtml = '';
+          if (ev.status === 'pending')  statusHtml = '<span class="status-pill status-pending">⏳ Pending</span>';
+          if (ev.status === 'approved') statusHtml = '<span class="status-pill status-approved">✅ Approved</span>';
+          if (ev.status === 'rejected') statusHtml = '<span class="status-pill status-rejected">❌ Rejected</span>';
+          const reasonHtml = (ev.status === 'rejected' && ev.rejection_reason)
+            ? `<div style="font-size:0.85rem;color:var(--danger);margin-top:6px;">Reason: ${escapeHtml(ev.rejection_reason)}</div>`
+            : '';
+          return `<tr>
+            <td>
+              <div style="font-weight:600;">${ev.title}</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Submitted ${created}</div>
+              ${reasonHtml}
+            </td>
+            <td><span class="badge badge-primary">${ev.category}</span></td>
+            <td style="color:var(--text-secondary);font-size:0.88rem;">${date}</td>
+            <td>${statusHtml}</td>
+            <td>${ev.status === 'approved' ? `<a href="event_detail.html?id=${ev.id}" class="btn btn-ghost btn-sm">View</a>` : ''}</td>
+          </tr>`;
+        }).join('');
+      } catch(err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--danger);padding:20px;">${err.message}</td></tr>`;
+      }
+    }
+
+    // ── Load Registrations ──────────────────────────────────────────
+    async function loadRegistrations() {
+      const grid  = document.getElementById('registered-grid');
+      const empty = document.getElementById('empty-registered');
+      grid.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem;">Loading…</p>';
+      try {
+        const res  = await fetch('backend/api/registrations/my_registrations.php', { headers:{ 'Authorization':'Bearer '+token } });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message);
+        myRegistrations = data.data || [];
+        document.getElementById('stat-registered').textContent = myRegistrations.length;
+        if (myRegistrations.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        grid.innerHTML = myRegistrations.map(ev => renderRegCard(ev)).join('');
+      } catch(err) {
+        grid.innerHTML = `<p style="color:var(--danger);text-align:center;">${err.message}</p>`;
+      }
+    }
+
+    function renderRegCard(ev) {
+      const dateStr = new Date(ev.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+      const emoji = catEmojis[ev.category] || '📅';
+      const grad  = catGrads[ev.category]  || catGrads.General;
+      const fillPct = ev.expected_size > 0 ? Math.min(100, Math.round((ev.registration_count / ev.expected_size) * 100)) : 0;
+      return `<div class="event-card">
+        <div class="event-card-banner"><div class="event-card-banner-inner" style="background:${grad}">${emoji}</div></div>
+        <div class="event-card-body">
+          <div class="event-card-date">📅 ${dateStr}</div>
+          <div class="event-card-title">${ev.title}</div>
+          <div class="event-card-desc">${ev.description || ''}</div>
+          <div class="mb-2">
+            <div class="d-flex justify-between text-xs text-secondary mb-1">
+              <span>${ev.registration_count} registered</span><span>${fillPct}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${fillPct}%"></div></div>
+          </div>
+          <div class="event-card-footer">
+            <span class="badge badge-success" style="background:rgba(16,185,129,0.2);color:#34D399;">✅ Registered</span>
+            <span class="badge badge-primary">${ev.category}</span>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // ── Init ────────────────────────────────────────────────────────
+    loadProposals();
+    loadRegistrations();
+  </script>
+  <script>
+    function toggleMobileNav() {
+      const nav = document.getElementById('mobile-nav');
+      const overlay = document.getElementById('nav-overlay');
+      const btn = document.getElementById('hamburger');
+      const isOpen = nav.classList.toggle('open');
+      overlay.style.display = isOpen ? 'block' : 'none';
+      setTimeout(() => overlay.classList.toggle('open', isOpen), 10);
+      btn.classList.toggle('open', isOpen);
+    }
+    function closeMobileNav() {
+      document.getElementById('mobile-nav').classList.remove('open');
+      const o = document.getElementById('nav-overlay');
+      o.classList.remove('open');
+      setTimeout(() => o.style.display = 'none', 250);
+      document.getElementById('hamburger').classList.remove('open');
+    }
+  </script>
+</body>
+</html>

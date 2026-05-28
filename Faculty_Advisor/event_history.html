@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event History - Faculty Advisor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Event Hub</h2>
+            <button class="close-sidebar" id="closeSidebar">✕</button>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <a href="pending_approvals.html" class="nav-link">Pending Approvals</a>
+            <a href="event_history.html" class="nav-link active">Event History</a>
+            <a href="profile_settings.html" class="nav-link">Profile Settings</a>
+            <a href="index.html" onclick="localStorage.removeItem('ems_user')" class="nav-link logout-link">Logout</a>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <div style="flex-grow:1;"></div>
+            <div class="user-profile">
+                <span class="user-name">Dr. Alem</span>
+                <div class="avatar">A</div>
+            </div>
+        </header>
+
+        <main class="content" style="max-width: 1000px; margin: 0 auto; width: 100%;">
+            <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+                <div>
+                    <h1 class="page-title">Event History</h1>
+                    <p class="page-subtitle">Log of previously approved and rejected event proposals.</p>
+                </div>
+                <div style="display:flex; gap:12px;">
+                    <select id="status-filter" style="padding: 8px 16px; border-radius: 6px; border: 1px solid #cbd5e1; outline:none; font-family:inherit;" onchange="filterHistory()">
+                        <option value="">All Status</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="history-list" id="history-list">
+                <p style="text-align:center; padding:40px; color:var(--gray);">Loading history…</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        let allHistory = [];
+
+        function filterHistory() {
+            const filter = document.getElementById('status-filter').value;
+            const list = document.getElementById('history-list');
+            const filtered = filter ? allHistory.filter(ev => ev.status === filter) : allHistory;
+            if (filtered.length === 0) {
+                list.innerHTML = '<p style="text-align:center;padding:40px;color:var(--gray);">No events found.</p>';
+                return;
+            }
+            list.innerHTML = filtered.map(ev => {
+                const eventDate = new Date(ev.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+                const updatedAt = ev.updated_at ? new Date(ev.updated_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) : 'N/A';
+                const isApproved = ev.status === 'approved';
+                return `<div class="history-card">
+                    <div class="history-info">
+                        <span class="event-title">${ev.title}</span>
+                        <span class="event-org">Student: ${ev.organizer_name || 'Unknown'} • ${ev.category}</span>
+                        <span style="font-size:0.85rem; color:var(--dark); margin-top:4px;">Date: ${eventDate}</span>
+                    </div>
+                    <div class="history-meta">
+                        <span class="status-badge ${isApproved ? 'approved' : 'rejected'}">${isApproved ? 'Approved' : 'Rejected'}</span>
+                        <span class="approval-date">Reviewed on: ${updatedAt}</span>
+                        ${ev.rejection_reason ? `<span style="font-size:0.8rem; color:var(--danger); max-width:200px; text-align:right;">Reason: ${ev.rejection_reason}</span>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const list = document.getElementById('history-list');
+            try {
+                const userObj = JSON.parse(localStorage.getItem('ems_user') || '{}');
+                const token = userObj.token || '';
+                const res = await fetch('backend/api/events/list.php', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    if (data.message && data.message.includes('Unauthorized')) {
+                        localStorage.removeItem('ems_user');
+                        window.location.href = 'index.html';
+                        return;
+                    }
+                    throw new Error(data.message || 'Error loading history');
+                }
+                // Only show approved or rejected
+                allHistory = (data.data || []).filter(ev => ev.status === 'approved' || ev.status === 'rejected');
+                filterHistory();
+            } catch(err) {
+                console.error(err);
+                list.innerHTML = `<p style="text-align:center;padding:40px;color:var(--danger);">Error loading history: ${err.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>
+

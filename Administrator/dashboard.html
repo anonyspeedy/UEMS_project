@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Dashboard - University Event Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Overlay for mobile sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <button class="close-sidebar" id="closeSidebar">✕</button>
+        <div class="brand">
+            UniEvent Admin
+            <span>Management Console</span>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-link active">Dashboard</a>
+            <a href="user_management.html" class="nav-link">User Management</a>
+            <a href="system_logs.html" class="nav-link">System Logs</a>
+            <a href="activity_reports.html" class="nav-link">Activity Reports</a>
+            <a href="platform_settings.html" class="nav-link" style="margin-top:20px;">Platform Settings</a>
+            <a href="index.html" class="nav-link" style="color:var(--danger); margin-top:auto;" onclick="localStorage.removeItem('uniAdminToken');localStorage.removeItem('uniAdminUser');">Logout</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <div class="topbar-actions">
+                <div class="admin-profile">
+                    <div class="avatar">Ad</div>
+                    <span style="display:none;">System Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">University Platform Overview</h1>
+                    <p class="page-subtitle">Monitor students, faculty interactions, and campus events.</p>
+                </div>
+            </div>
+
+            <!-- Specific Metrics -->
+            <div class="metrics">
+                <div class="metric-card">
+                    <div class="metric-title">Registered Students</div>
+                    <div class="metric-value" id="metric-students">—</div>
+                    <div class="metric-trend trend-up" id="metric-students-trend">Loading…</div>
+                </div>
+                <div class="metric-card secondary">
+                    <div class="metric-title">Active Campus Events</div>
+                    <div class="metric-value" id="metric-events">—</div>
+                    <div class="metric-trend trend-up" id="metric-events-trend">Loading…</div>
+                </div>
+                <!-- Pending Approvals metric removed (not necessary) -->
+                <div class="metric-card success">
+                    <div class="metric-title">Total Users</div>
+                    <div class="metric-value" id="metric-total-users">—</div>
+                    <!-- users trend removed -->
+                </div>
+            </div>
+
+            <!-- Grid Layout for Tables & Logs -->
+            <div class="dashboard-grid">
+                
+                <!-- Recent User Registrations -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent User Registrations</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>User / Department</th>
+                                    <th>Role</th>
+                                    <th>Email ID</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardUsersTable">
+                                <tr><td colspan="4" style="text-align:center;color:var(--gray);padding:1rem;">Loading users...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- System Logs -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">System Activity Logs</h2>
+                    </div>
+                    <ul class="activity-list" id="dashboardActivityLogs">
+                        <li style="text-align:center;color:var(--gray);padding:1rem;">Loading logs...</li>
+                    </ul>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const token = localStorage.getItem('uniAdminToken');
+        if (!token) { window.location.href = 'index.html'; return; }
+
+        // ── 1. Fetch Dashboard Stats ──
+        try {
+            const statsRes = await fetch('backend/api/stats/dashboard.php', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const statsData = await statsRes.json();
+            if (statsData.success) {
+                const d = statsData.data;
+                document.getElementById('metric-students').textContent = d.students.toLocaleString();
+                document.getElementById('metric-students-trend').textContent = `${d.faculty} faculty advisors`;
+                document.getElementById('metric-events').textContent = d.approved_events.toLocaleString();
+                document.getElementById('metric-events-trend').textContent = `${d.total_events} total proposals`;
+                document.getElementById('metric-total-users').textContent = d.total_users.toLocaleString();
+            }
+        } catch (e) { console.error('Stats error:', e); }
+
+        // ── 2. Fetch Recent Users ──
+        try {
+            const res = await fetch('backend/api/users/list.php', { headers: { 'Authorization': 'Bearer ' + token } });
+            const data = await res.json();
+            const tbody = document.getElementById('dashboardUsersTable');
+            if (data.success && data.data.length > 0) {
+                const recentUsers = data.data.slice(0, 5);
+                tbody.innerHTML = recentUsers.map(u => {
+                    const initials = u.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+                    const roleLabel = u.role === 'faculty_advisor' ? 'Faculty Advisor'
+                                    : u.role === 'admin' ? 'Administrator'
+                                    : 'Student';
+                    const roleClass = u.role === 'student' ? 'student' : (u.role === 'admin' ? 'active' : 'faculty');
+                    
+                    return `
+                    <tr>
+                        <td>
+                            <div class="user-info">
+                                <div class="user-avatar">${initials}</div>
+                                <div>
+                                    <div style="font-weight:500; color:var(--dark);">${u.name}</div>
+                                    <div style="font-size:0.8rem; color:var(--gray);">${u.department || '—'}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="status ${roleClass}">${roleLabel}</span></td>
+                        <td style="color:var(--gray); font-size:0.9rem;">${u.email}</td>
+                        <td>
+                            <button class="btn btn-outline-danger" style="padding:4px 10px; font-size:0.8rem;" onclick="location.href='user_management.html'">Manage</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No recent users</td></tr>';
+            }
+        } catch (e) {
+            console.error('Error fetching users:', e);
+        }
+
+        // ── 3. Fetch Activity Logs ──
+        try {
+            const logsRes = await fetch('backend/api/logs/list.php?limit=10', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const logsData = await logsRes.json();
+            const logsList = document.getElementById('dashboardActivityLogs');
+            if (logsData.success && logsData.data.length > 0) {
+                logsList.innerHTML = logsData.data.map(l => {
+                    const time = new Date(l.created_at).toLocaleString();
+                    const icon = l.level === 'error' ? '🔴' : l.level === 'warn' ? '🟡' : '🟢';
+                    return `<li class="activity-item">
+                        <span class="activity-icon">${icon}</span>
+                        <div class="activity-content">
+                            <div class="activity-text">${l.description || l.action}</div>
+                            <div class="activity-time">${time} · ${l.user_name || 'System'} (${l.role || 'system'})</div>
+                        </div>
+                    </li>`;
+                }).join('');
+            } else {
+                logsList.innerHTML = '<li style="text-align:center;color:var(--gray);padding:1rem;">No activity logs yet.</li>';
+            }
+        } catch (e) {
+            console.error('Error fetching logs:', e);
+        }
+    });
+    </script>
+</body>
+</html>
+

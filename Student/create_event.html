@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Create Event – UniEvents | Student Portal</title>
+  <meta name="description" content="Submit a new event proposal for approval at Addis Ababa University." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .form-page {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .step-content {
+      display: none;
+    }
+
+    .step-content.active {
+      display: block;
+    }
+
+    .char-count {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .preview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .preview-banner {
+      height: 140px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-mesh"></div>
+  <div id="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">🎓</div>
+      UniEvents
+    </div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="events.html">Events</a>
+      <a href="create_event.html" class="active">Create Event</a>
+      <a href="my_events.html">My Events</a>
+      <a href="career_opportunities.html">Careers</a>
+      
+    </div>
+    <div class="nav-actions">
+      <div class="nav-avatar" id="nav-avatar" onclick="window.location.href='profile.html'"></div>
+      <button class="btn btn-ghost btn-sm" onclick="Auth.logout()">Sign Out</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav-overlay" id="nav-overlay" onclick="closeMobileNav()"></div>
+  <div class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-header">
+      <div class="mobile-nav-brand"><span>🎓</span> UniEvents</div>
+      <button class="mobile-nav-close" onclick="closeMobileNav()">✕</button>
+    </div>
+    <div class="mobile-nav-section">Navigation</div>
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="events.html">📅 Browse Events</a>
+    <a href="create_event.html" class="active">✏️ Create Event</a>
+    <a href="my_events.html">📋 My Events</a>
+    <a href="career_opportunities.html">💼 Careers</a>
+    
+    <a href="profile.html">👤 Profile</a>
+    <div class="mobile-nav-footer">
+      <div class="mobile-nav-item" onclick="Auth.logout()" style="color:var(--danger);">🚪 Sign Out</div>
+    </div>
+  </div>
+
+  <div class="page-wrapper">
+    <div class="container">
+      <div class="form-page">
+
+        <div class="page-hero" style="text-align:left;padding-bottom:1.5rem;">
+          <h1 style="text-align:left;">Create Event Proposal</h1>
+          <p style="text-align:left;">Fill in the details below and submit for faculty advisor approval.</p>
+        </div>
+
+        <div id="rep-warning" class="card card-lg" style="display:none; margin-bottom:1.5rem; border-left:4px solid var(--danger); background: rgba(254,242,242,0.9);">
+          <h2 style="font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;">Access restricted</h2>
+          <p style="margin:0;color:var(--text-secondary);">
+            Your account is not currently authorized to submit event proposals. Please contact an administrator to assign you as a student rep and then you can manage selected event proposals.
+          </p>
+        </div>
+
+        <!-- Stepper -->
+        <div class="stepper mb-4" id="stepper">
+          <div class="step active" id="step-ind-1">
+            <div class="step-num" id="sn-1">1</div>
+            <span>Basic Info</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" id="step-ind-2">
+            <div class="step-num" id="sn-2">2</div>
+            <span>Details</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" id="step-ind-3">
+            <div class="step-num" id="sn-3">3</div>
+            <span>Review</span>
+          </div>
+        </div>
+
+        <form id="event-form" onsubmit="submitForm(event)">
+
+          <!-- Step 1: Basic Info -->
+          <div class="step-content active" id="sc-1">
+            <div class="card card-lg">
+              <h2 style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1.15rem;margin-bottom:1.5rem;">📋
+                Basic Information</h2>
+              <div class="form-group">
+                <label class="form-label">Event Title <span style="color:var(--danger)">*</span></label>
+                <input id="ev-title" class="form-control" type="text" placeholder="e.g. Annual Tech Talk 2025" required
+                  maxlength="80"
+                  oninput="document.getElementById('title-count').textContent = this.value.length + '/80'" />
+                <div class="char-count"><span id="title-count">0</span>/80</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Event Category <span style="color:var(--danger)">*</span></label>
+                <select id="ev-category" class="form-control" required>
+                  <option value="">Select a category</option>
+                  <option value="Technology">💻 Technology</option>
+                  <option value="Cultural">🎭 Cultural</option>
+                  <option value="Career">🚀 Career &amp; Professional</option>
+                  <option value="Arts">🎨 Arts &amp; Creativity</option>
+                  <option value="Sports">⚽ Sports &amp; Recreation</option>
+                  <option value="Wellbeing">🧠 Wellbeing &amp; Health</option>
+                  <option value="Academic">📚 Academic</option>
+                  <option value="Social">🤝 Social</option>
+                </select>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Event Date <span style="color:var(--danger)">*</span></label>
+                  <input id="ev-date" class="form-control" type="date" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Start Time <span style="color:var(--danger)">*</span></label>
+                  <input id="ev-time" class="form-control" type="time" required />
+                </div>
+              </div>
+
+              <div class="d-flex justify-between mt-3">
+                <a href="dashboard.html" class="btn btn-outline">Cancel</a>
+                <button type="button" class="btn btn-primary" onclick="nextStep()">Next: Details →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Details -->
+          <div class="step-content" id="sc-2">
+            <div class="card card-lg">
+              <h2 style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1.15rem;margin-bottom:1.5rem;">📍
+                Event Details</h2>
+              <div class="form-group">
+                <label class="form-label">Description <span style="color:var(--danger)">*</span></label>
+                <textarea id="ev-desc" class="form-control" rows="4"
+                  placeholder="Describe what this event is about, what attendees can expect, and why they should attend…"
+                  required maxlength="600"
+                  oninput="document.getElementById('desc-count').textContent = this.value.length + '/600'"></textarea>
+                <div class="char-count"><span id="desc-count">0</span>/600</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Location <span style="color:var(--danger)">*</span></label>
+                <div class="input-group">
+                  <span class="input-icon">📍</span>
+                  <input id="ev-location" class="form-control" type="text"
+                    placeholder="e.g. Main Auditorium, Science Block" required />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Expected Attendees <span style="color:var(--danger)">*</span></label>
+                  <div class="input-group">
+                    <span class="input-icon">👥</span>
+                    <input id="ev-capacity" class="form-control" type="number" placeholder="e.g. 100" min="5" max="2000"
+                      required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Event Duration</label>
+                  <select id="ev-duration" class="form-control">
+                    <option value="1h">1 hour</option>
+                    <option value="2h" selected>2 hours</option>
+                    <option value="3h">3 hours</option>
+                    <option value="half-day">Half day</option>
+                    <option value="full-day">Full day</option>
+                    <option value="multi-day">Multi-day</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Required Resources</label>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;" id="resources-group">
+                  <label class="role-option" id="res-projector" onclick="toggleResource(this)">📽️ Projector</label>
+                  <label class="role-option" id="res-sound" onclick="toggleResource(this)">🔊 Sound System</label>
+                  <label class="role-option" id="res-chairs" onclick="toggleResource(this)">🪑 Extra Chairs</label>
+                  <label class="role-option" id="res-wifi" onclick="toggleResource(this)">📶 WiFi Access</label>
+                  <label class="role-option" id="res-catering" onclick="toggleResource(this)">🍽️ Catering</label>
+                  <label class="role-option" id="res-security" onclick="toggleResource(this)">🛡️ Security Staff</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Additional Notes for Advisor</label>
+                <textarea id="ev-notes" class="form-control" rows="2"
+                  placeholder="Any special requests or context for the faculty advisor…"></textarea>
+              </div>
+              <div class="d-flex justify-between mt-3">
+                <button type="button" class="btn btn-outline" onclick="prevStep()">← Previous</button>
+                <button type="button" class="btn btn-primary" onclick="nextStep()">Preview →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Review & Submit -->
+          <div class="step-content" id="sc-3">
+            <div class="card card-lg mb-3">
+              <h2 style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1.15rem;margin-bottom:1.25rem;">🔍
+                Review Your Proposal</h2>
+              <div class="preview-card mb-3">
+                <div class="preview-banner" id="preview-banner">📅</div>
+                <div style="padding:1.25rem;">
+                  <div class="badge badge-primary mb-2" id="preview-cat"></div>
+                  <h3 id="preview-title"
+                    style="font-family:'Outfit',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:8px;"></h3>
+                  <p id="preview-desc" style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:1rem;"></p>
+                  <div
+                    style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.85rem;color:var(--text-secondary);">
+                    <div>📅 <span id="preview-date"></span></div>
+                    <div>📍 <span id="preview-location"></span></div>
+                    <div>👥 Capacity: <span id="preview-capacity"></span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="alert alert-info">
+                ℹ️ After submission, your event will be reviewed by the selected faculty advisor. You'll be notified of
+                the decision.
+              </div>
+
+              <div class="d-flex justify-between mt-2">
+                <button type="button" class="btn btn-outline" onclick="prevStep()">← Edit Details</button>
+                <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">
+                  🚀 Submit for Approval
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="success-modal">
+    <div class="modal" style="text-align:center;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎉</div>
+      <h2 class="modal-title" style="margin-bottom:0.5rem;text-align:center;">Proposal Submitted!</h2>
+      <p style="color:var(--text-secondary);margin-bottom:1.5rem;">Your event has been submitted to the faculty advisor
+        for review. You'll receive a notification when a decision is made.</p>
+      <div class="d-flex gap-2 justify-center">
+        <button class="btn btn-outline" onclick="window.location.href='my_events.html'">View My Events</button>
+        <button class="btn btn-primary" onclick="window.location.href='dashboard.html'">Go to Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    const currentUser = Auth.requireAuth();
+    renderNavUser();
+
+    // Refresh profile from server so role changes (is_rep) are reflected immediately
+    (async function refreshProfile(){
+      try {
+        const stored = Auth.getUser();
+        const token = stored?.token || '';
+        const res = await fetch('backend/api/users/profile.php', { headers: { 'Authorization': 'Bearer ' + token }});
+        const data = await res.json();
+        if (data.success) {
+          const fresh = data.data;
+          // Merge and persist token
+          Auth.setUser(Object.assign(stored || {}, fresh, { token }));
+          renderNavUser();
+          if (!fresh.is_rep) {
+            document.getElementById('event-form').style.display = 'none';
+            document.getElementById('rep-warning').style.display = 'block';
+          }
+        } else {
+          if (res.status === 401) Auth.logout();
+        }
+      } catch (e) {
+        // keep current token-based state if profile fetch fails
+        if (!currentUser.is_rep) {
+          document.getElementById('event-form').style.display = 'none';
+          document.getElementById('rep-warning').style.display = 'block';
+        }
+      }
+    })();
+
+    // Set min date to today
+    document.getElementById('ev-date').min = new Date().toISOString().split('T')[0];
+
+    let currentStep = 1;
+    const totalSteps = 3;
+
+    function goToStep(n) {
+      document.querySelectorAll('.step-content').forEach((el, i) => {
+        el.classList.toggle('active', i + 1 === n);
+      });
+      for (let i = 1; i <= totalSteps; i++) {
+        const ind = document.getElementById(`step-ind-${i}`);
+        const sn = document.getElementById(`sn-${i}`);
+        ind.classList.remove('active', 'done');
+        if (i < n) { ind.classList.add('done'); sn.textContent = '✓'; }
+        else if (i === n) { ind.classList.add('active'); sn.textContent = i; }
+        else { sn.textContent = i; }
+      }
+      currentStep = n;
+      if (n === 3) populatePreview();
+    }
+
+    function nextStep() {
+      if (currentStep === 1) {
+        const title = document.getElementById('ev-title').value;
+        const category = document.getElementById('ev-category').value;
+        const date = document.getElementById('ev-date').value;
+        const time = document.getElementById('ev-time').value;
+        if (!title || !category || !date || !time) {
+          showToast('Please fill in all required fields.', 'warning'); return;
+        }
+      }
+      if (currentStep === 2) {
+        const desc = document.getElementById('ev-desc').value;
+        const location = document.getElementById('ev-location').value;
+        const capacity = document.getElementById('ev-capacity').value;
+        if (!desc || !location || !capacity) {
+          showToast('Please fill in all required fields.', 'warning'); return;
+        }
+      }
+      if (currentStep < totalSteps) goToStep(currentStep + 1);
+    }
+
+    function prevStep() {
+      if (currentStep > 1) goToStep(currentStep - 1);
+    }
+
+    const catEmojis = { Technology: '💻', Cultural: '🎭', Career: '🚀', Arts: '🎨', Sports: '⚽', Wellbeing: '🧠', Academic: '📚', Social: '🤝' };
+    const catGrads = {
+      Technology: 'linear-gradient(135deg,#7C3AED,#3B82F6)',
+      Cultural: 'linear-gradient(135deg,#F59E0B,#EF4444)',
+      Career: 'linear-gradient(135deg,#10B981,#06B6D4)',
+      Arts: 'linear-gradient(135deg,#EC4899,#8B5CF6)',
+      Sports: 'linear-gradient(135deg,#3B82F6,#6366F1)',
+      Wellbeing: 'linear-gradient(135deg,#A78BFA,#06B6D4)',
+      Academic: 'linear-gradient(135deg,#6366F1,#7C3AED)',
+      Social: 'linear-gradient(135deg,#F97316,#EF4444)'
+    };
+
+    function populatePreview() {
+      const title = document.getElementById('ev-title').value;
+      const category = document.getElementById('ev-category').value;
+      const date = document.getElementById('ev-date').value;
+      const time = document.getElementById('ev-time').value;
+      const location = document.getElementById('ev-location').value;
+      const capacity = document.getElementById('ev-capacity').value;
+      const desc = document.getElementById('ev-desc').value;
+
+      document.getElementById('preview-title').textContent = title;
+      document.getElementById('preview-cat').textContent = category;
+      document.getElementById('preview-desc').textContent = desc;
+      document.getElementById('preview-date').textContent = `${date} at ${time}`;
+      document.getElementById('preview-location').textContent = location;
+      document.getElementById('preview-capacity').textContent = capacity + ' people';
+      document.getElementById('preview-banner').textContent = catEmojis[category] || '📅';
+      document.getElementById('preview-banner').style.background = catGrads[category] || catGrads.Technology;
+    }
+
+    function toggleResource(el) {
+      el.classList.toggle('selected');
+    }
+
+    async function submitForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true; btn.textContent = 'Submitting…';
+
+      const payload = {
+        title: document.getElementById('ev-title').value,
+        category: document.getElementById('ev-category').value,
+        date: document.getElementById('ev-date').value,
+        time: document.getElementById('ev-time').value,
+        location: document.getElementById('ev-location').value,
+        expected_size: document.getElementById('ev-capacity').value,
+        description: document.getElementById('ev-desc').value
+      };
+
+      try {
+        const user = Auth.getUser();
+        const res = await fetch('backend/api/events/create.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + (user?.token || '')
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Error submitting event');
+        openModal('success-modal');
+      } catch (err) {
+        showToast(err.message, 'danger');
+        if (err.message.includes('Unauthorized')) {
+            setTimeout(() => Auth.logout(), 1500);
+        } else {
+            btn.disabled = false;
+            btn.textContent = ' Submit for Approval';
+        }
+      }
+    }
+  </script>
+  <script>
+    function toggleMobileNav() {
+      const nav = document.getElementById('mobile-nav');
+      const overlay = document.getElementById('nav-overlay');
+      const btn = document.getElementById('hamburger');
+      const isOpen = nav.classList.toggle('open');
+      overlay.style.display = isOpen ? 'block' : 'none';
+      setTimeout(() => overlay.classList.toggle('open', isOpen), 10);
+      btn.classList.toggle('open', isOpen);
+    }
+    function closeMobileNav() {
+      document.getElementById('mobile-nav').classList.remove('open');
+      const o = document.getElementById('nav-overlay');
+      o.classList.remove('open');
+      setTimeout(() => o.style.display = 'none', 250);
+      document.getElementById('hamburger').classList.remove('open');
+    }
+  </script>
+</body>
+
+</html>

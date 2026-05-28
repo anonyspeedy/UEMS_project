@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Browse Events – UniEvents | Addis Ababa University</title>
+  <meta name="description" content="Browse and discover all approved campus events at Addis Ababa University." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .filter-chip {
+      padding: 7px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-chip:hover,
+    .filter-chip.active {
+      background: rgba(124,58,237,0.2);
+      border-color: var(--primary);
+      color: var(--primary-light);
+    }
+    .no-results {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-secondary);
+    }
+    .no-results .nr-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div id="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">🎓</div>
+      UniEvents
+    </div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="events.html" class="active">Events</a>
+      <a href="create_event.html">Create Event</a>
+      <a href="my_events.html">My Events</a>
+    </div>
+    <div class="nav-actions">
+      <div class="nav-avatar" id="nav-avatar" onclick="window.location.href='profile.html'"></div>
+      <button class="btn btn-ghost btn-sm" id="auth-btn" onclick="handleAuthAction()">Sign Out</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav-overlay" id="nav-overlay" onclick="closeMobileNav()"></div>
+  <div class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-header">
+      <div class="mobile-nav-brand"><span>🎓</span> UniEvents</div>
+      <button class="mobile-nav-close" onclick="closeMobileNav()">✕</button>
+    </div>
+    <div class="mobile-nav-section">Navigation</div>
+    <a href="dashboard.html" class="auth-only">🏠 Dashboard</a>
+    <a href="guest.html" class="active">📅 Browse Events</a>
+    <a href="create_event.html" class="auth-only">✏️ Create Event</a>
+    <a href="my_events.html" class="auth-only">📋 My Events</a>
+    
+    <a href="profile.html" class="auth-only">👤 Profile</a>
+    <div class="mobile-nav-footer">
+      <div class="mobile-nav-item" id="mobile-auth-btn" onclick="handleAuthAction()" style="color:var(--danger);">🚪 Sign Out</div>
+    </div>
+  </div>
+
+  <div class="page-wrapper">
+    <div class="container">
+
+      <div class="page-hero">
+        <h1>Discover Campus Events</h1>
+        <p>Find lectures, workshops, cultural events, and more happening at Addis Ababa University</p>
+      </div>
+
+      <!-- Search + Filters -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:1.25rem;margin-bottom:2rem;">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Search events by name, category, or organizer…" oninput="filterEvents()" />
+        </div>
+        <div class="filter-bar" id="filter-bar">
+          <span style="font-size:0.85rem;color:var(--text-muted);font-weight:600;">Filter:</span>
+          <button class="filter-chip active" data-cat="All"        onclick="setCategory(this)">All</button>
+          <button class="filter-chip"        data-cat="Technology" onclick="setCategory(this)">💻 Technology</button>
+          <button class="filter-chip"        data-cat="Cultural"   onclick="setCategory(this)">🎭 Cultural</button>
+          <button class="filter-chip"        data-cat="Career"     onclick="setCategory(this)">🚀 Career</button>
+          <button class="filter-chip"        data-cat="Arts"       onclick="setCategory(this)">🎨 Arts</button>
+          <button class="filter-chip"        data-cat="Sports"     onclick="setCategory(this)">⚽ Sports</button>
+          <button class="filter-chip"        data-cat="Wellbeing"  onclick="setCategory(this)">🧠 Wellbeing</button>
+        </div>
+      </div>
+
+      <!-- Results count -->
+      <div class="section-header">
+        <div>
+          <span class="section-title" id="results-count">6 Events</span>
+          <span style="color:var(--text-muted);font-size:0.9rem;margin-left:8px;" id="results-label">found on campus</span>
+        </div>
+        <div class="d-flex gap-2 align-center">
+          <label style="font-size:0.85rem;color:var(--text-secondary);">Sort:</label>
+          <select class="form-control" style="width:auto;padding:7px 14px;font-size:0.85rem;" onchange="filterEvents()" id="sort-select">
+            <option value="date">Date (Soonest)</option>
+            <option value="popular">Most Popular</option>
+            <option value="spots">Available Spots</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Events Grid -->
+      <div class="grid-events" id="events-grid" style="margin-top:1.25rem;"></div>
+
+      <!-- No results -->
+      <div class="no-results hidden" id="no-results">
+        <div class="nr-icon">🔍</div>
+        <h3 style="font-family:'Outfit',sans-serif;font-size:1.3rem;margin-bottom:8px;">No events found</h3>
+        <p>Try adjusting your search or filters.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    function handleAuthAction() {
+      if (Auth.getUser()) {
+        Auth.logout();
+      } else {
+        window.location.href = 'login.html';
+      }
+    }
+
+    function adjustUIForAuth() {
+      const user = Auth.getUser();
+      const authBtn = document.getElementById('auth-btn');
+      const mobileAuthBtn = document.getElementById('mobile-auth-btn');
+      
+      if (user) {
+        if (authBtn) authBtn.textContent = 'Sign Out';
+        if (mobileAuthBtn) mobileAuthBtn.textContent = '🚪 Sign Out';
+      } else {
+        if (authBtn) authBtn.textContent = 'Sign In';
+        if (mobileAuthBtn) mobileAuthBtn.textContent = '🔑 Sign In';
+        // Hide auth-only links
+        document.querySelectorAll('.auth-only').forEach(el => el.style.display = 'none');
+        // Hide regular nav links that require auth
+        const navLinks = document.querySelectorAll('.nav-links a');
+        navLinks.forEach(link => {
+            const href = link.getAttribute('href');
+            if (['dashboard.html', 'create_event.html', 'my_events.html'].includes(href)) {
+                link.style.display = 'none';
+            }
+        });
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', adjustUIForAuth);
+    renderNavUser();
+
+    let allEvents = [];
+    let activeCategory = 'All';
+    const catEmojis = { Technology:'💻', Cultural:'🎭', Career:'🚀', Arts:'🎨', Sports:'⚽', Wellbeing:'🧠', Academic:'📚', Social:'🤝', General:'📅' };
+    const catGrads  = {
+      Technology:'linear-gradient(135deg,#7C3AED,#3B82F6)',
+      Cultural:'linear-gradient(135deg,#F59E0B,#EF4444)',
+      Career:'linear-gradient(135deg,#10B981,#06B6D4)',
+      Arts:'linear-gradient(135deg,#EC4899,#8B5CF6)',
+      Sports:'linear-gradient(135deg,#3B82F6,#6366F1)',
+      Wellbeing:'linear-gradient(135deg,#A78BFA,#06B6D4)',
+      Academic:'linear-gradient(135deg,#6366F1,#7C3AED)',
+      Social:'linear-gradient(135deg,#F97316,#EF4444)',
+      General:'linear-gradient(135deg,#64748b,#94a3b8)'
+    };
+
+    function setCategory(el) {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      activeCategory = el.dataset.cat;
+      filterEvents();
+    }
+
+    function filterEvents() {
+      const query = document.getElementById('search-input').value.toLowerCase().trim();
+      const sort  = document.getElementById('sort-select').value;
+
+      let filtered = allEvents.filter(ev => {
+        const matchCat = activeCategory === 'All' || ev.category === activeCategory;
+        const matchQ   = !query ||
+          ev.title.toLowerCase().includes(query) ||
+          (ev.description || '').toLowerCase().includes(query) ||
+          (ev.organizer_name || '').toLowerCase().includes(query);
+        return matchCat && matchQ;
+      });
+
+      if (sort === 'popular') filtered.sort((a,b) => (b.registration_count||0) - (a.registration_count||0));
+      else if (sort === 'spots') filtered.sort((a,b) => ((a.expected_size||0)-(a.registration_count||0)) - ((b.expected_size||0)-(b.registration_count||0)));
+      else filtered.sort((a,b) => new Date(a.date) - new Date(b.date));
+
+      const grid  = document.getElementById('events-grid');
+      const noRes = document.getElementById('no-results');
+      grid.innerHTML = filtered.map(ev => renderDbEventCard(ev)).join('');
+      noRes.classList.toggle('hidden', filtered.length > 0);
+      document.getElementById('results-count').textContent = `${filtered.length} Event${filtered.length !== 1 ? 's' : ''}`;
+      document.getElementById('results-label').textContent = activeCategory === 'All' ? 'found on campus' : `in ${activeCategory}`;
+    }
+
+    function renderDbEventCard(ev) {
+      const dateStr = new Date(ev.date).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+      const fillPct = ev.expected_size > 0 ? Math.min(100, Math.round((ev.registration_count / ev.expected_size) * 100)) : 0;
+      const isFull  = ev.expected_size > 0 && ev.registration_count >= ev.expected_size;
+      const isReg   = ev.is_registered == 1;
+      const emoji   = catEmojis[ev.category] || '📅';
+      const grad    = catGrads[ev.category]  || catGrads.General;
+      return `
+        <div class="event-card">
+          <div class="event-card-banner">
+            <div class="event-card-banner-inner" style="background:${grad}">${emoji}</div>
+          </div>
+          <div class="event-card-body">
+            <div class="event-card-date">📅 ${dateStr} · ${ev.time ? ev.time.slice(0,5) : ''}</div>
+            <div class="event-card-title">${ev.title}</div>
+            <div class="event-card-desc">${ev.description || ''}</div>
+            <div class="mb-2">
+              <div class="d-flex justify-between text-xs text-secondary mb-1">
+                <span>${ev.registration_count} registered</span>
+                <span>${fillPct}%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${fillPct}%"></div></div>
+            </div>
+            <div class="event-card-footer">
+              <span class="badge badge-${isFull ? 'danger' : 'success'}">${isFull ? '🔴 Full' : '🟢 Open'}</span>
+              <span class="badge badge-primary">${ev.category}</span>
+              ${isReg
+                ? `<span class="badge badge-success" style="background:rgba(16,185,129,0.2);color:#34D399;">✅ Registered</span>`
+                : `<button class="btn btn-primary btn-sm" id="reg-btn-${ev.id}" onclick="handleDbRegister(${ev.id},this)" ${isFull ? 'disabled' : ''}>${isFull ? 'Full' : 'Register'}</button>`
+              }
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function handleDbRegister(eventId, btn) {
+      const user = Auth.getUser();
+      if (!user || !user.token) { showToast('Please log in to register.','warning'); setTimeout(()=>window.location.href='login.html',1200); return; }
+      btn.disabled = true; btn.textContent = '…';
+      try {
+        const res  = await fetch('backend/api/registrations/register.php', {
+          method: 'POST',
+          headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+user.token },
+          body: JSON.stringify({ event_id: eventId })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message);
+        showToast('🎉 Successfully registered!','success');
+        // refresh counts
+        const ev = allEvents.find(e => e.id == eventId);
+        if (ev) { ev.registration_count = (ev.registration_count||0) + 1; ev.is_registered = 1; }
+        filterEvents();
+      } catch(err) {
+        showToast(err.message,'danger');
+        btn.disabled = false; btn.textContent = 'Register';
+      }
+    }
+
+    // Load events from DB
+    (async () => {
+      const user = Auth.getUser();
+      const token = user?.token || '';
+      try {
+        const res  = await fetch('backend/api/events/list_approved.php', {
+          headers: token ? { 'Authorization':'Bearer '+token } : {}
+        });
+        const data = await res.json();
+        if (data.success) { allEvents = data.data || []; filterEvents(); }
+        else showToast('Could not load events.','danger');
+      } catch(e) {
+        showToast('Network error loading events.','danger');
+      }
+    })();
+  </script>
+  <script>
+    function toggleMobileNav() {
+      const nav = document.getElementById('mobile-nav');
+      const overlay = document.getElementById('nav-overlay');
+      const btn = document.getElementById('hamburger');
+      const isOpen = nav.classList.toggle('open');
+      overlay.style.display = isOpen ? 'block' : 'none';
+      setTimeout(() => overlay.classList.toggle('open', isOpen), 10);
+      btn.classList.toggle('open', isOpen);
+    }
+    function closeMobileNav() {
+      document.getElementById('mobile-nav').classList.remove('open');
+      const o = document.getElementById('nav-overlay');
+      o.classList.remove('open');
+      setTimeout(() => o.style.display = 'none', 250);
+      document.getElementById('hamburger').classList.remove('open');
+    }
+  </script>
+</body>
+</html>

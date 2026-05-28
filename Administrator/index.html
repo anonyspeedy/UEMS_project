@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login – UniEvents</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1rem; }
+    .login-wrap { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 1.5rem; }
+    .brand-header { text-align: center; }
+    .brand-logo {
+      width: 64px; height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 1rem;
+      box-shadow: 0 8px 32px rgba(124,58,237,0.35);
+    }
+    .brand-header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--dark);
+    }
+    .brand-header p { font-size: 0.9rem; color: var(--gray); margin-top: 6px; }
+    .login-footer { text-align: center; font-size: 0.82rem; color: var(--gray); }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="brand-header">
+      <div class="brand-logo">🛡️</div>
+      <h1>UniEvent Admin</h1>
+      <p>University Event Management System · Administrator</p>
+    </div>
+
+    <div class="card" style="padding: 2rem;">
+      <h2 style="font-size:1.1rem; margin-bottom:1.5rem;">Administrator Login</h2>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Admin Email</label>
+          <input id="login-email" class="form-control" type="email" placeholder="admin@uni.edu" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input id="login-password" class="form-control" type="password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-btn" style="width:100%; margin-top:0.5rem;">
+          Sign In →
+        </button>
+      </form>
+    </div>
+
+    <div class="login-footer">University Event Management System &copy; 2026</div>
+  </div>
+
+  <script>
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('login-btn');
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+
+      // Remove any previous error
+      const prevErr = document.getElementById('login-error');
+      if (prevErr) prevErr.remove();
+
+      try {
+        const res = await fetch('backend/api/auth/login.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          // Must be admin role
+          if (data.data.user.role !== 'admin') {
+            showError('Access denied. Administrator account required.');
+            btn.disabled = false;
+            btn.textContent = 'Sign In →';
+            return;
+          }
+          localStorage.setItem('uniAdminToken', data.data.token);
+          localStorage.setItem('uniAdminUser', JSON.stringify(data.data.user));
+          window.location.href = 'dashboard.html';
+        } else {
+          showError(data.message || 'Invalid email or password.');
+          btn.disabled = false;
+          btn.textContent = 'Sign In →';
+        }
+      } catch (err) {
+        showError('Could not connect to server. Is PHP server running?');
+        btn.disabled = false;
+        btn.textContent = 'Sign In →';
+      }
+    }
+
+    function showError(msg) {
+      const err = document.createElement('p');
+      err.id = 'login-error';
+      err.style.cssText = 'color:#ef4444;font-size:0.85rem;margin-top:0.75rem;text-align:center;';
+      err.textContent = msg;
+      document.getElementById('loginForm').appendChild(err);
+    }
+  </script>
+</body>
+</html>

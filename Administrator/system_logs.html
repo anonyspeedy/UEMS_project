@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Logs - Admin Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <button class="close-sidebar" id="closeSidebar">✕</button>
+        <div class="brand">UniEvent Admin<span>Management Console</span></div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <a href="user_management.html" class="nav-link">User Management</a>
+            <a href="system_logs.html" class="nav-link active">System Logs</a>
+            <a href="activity_reports.html" class="nav-link">Activity Reports</a>
+            <a href="platform_settings.html" class="nav-link" style="margin-top:20px;">Platform Settings</a>
+            <a href="index.html" class="nav-link" style="color:var(--danger); margin-top:auto;" onclick="localStorage.removeItem('uniAdminToken');localStorage.removeItem('uniAdminUser');">Logout</a>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <div class="admin-profile">
+                <div class="avatar">Ad</div>
+            </div>
+        </header>
+            <!-- topbar search removed; admin search available on dashboard only -->
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">System Logs</h1>
+                    <p class="page-subtitle">Detailed trail of all actions performed within the system.</p>
+                </div>
+                <button class="btn btn-outline">↓ Download CSV</button>
+            </div>
+
+            <div class="log-container">
+                <div class="log-header">
+                    <div class="log-filters">
+                        <select class="filter-select">
+                            <option value="">All Levels</option>
+                            <option value="info">INFO</option>
+                            <option value="warn">WARN</option>
+                            <option value="error">ERROR</option>
+                        </select>
+                        <select class="filter-select">
+                            <option value="">Last 24 Hours</option>
+                            <option value="7days">Last 7 Days</option>
+                            <option value="30days">Last 30 Days</option>
+                        </select>
+                    </div>
+                    <span style="font-size: 0.85rem; color: var(--gray);">Showing 1-15 of 2,491 logs</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="log-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Level</th>
+                                <th>User ID / Role</th>
+                                <th>Action</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--gray);">Loading logs...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="padding: 16px 24px; border-top: 1px solid #f1f5f9; text-align: center;">
+                    <button class="btn btn-outline" style="font-size: 0.85rem;" onclick="loadLogs()">Refresh Logs</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+    async function loadLogs() {
+        const token = localStorage.getItem('uniAdminToken');
+        const tbody = document.getElementById('logsTableBody');
+        if (!token) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#ef4444;">Not logged in</td></tr>';
+            return;
+        }
+
+        try {
+            const res = await fetch('backend/api/logs/list.php', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+            
+            if (data.success && data.data.length > 0) {
+                tbody.innerHTML = data.data.map(l => {
+                    const time = new Date(l.created_at).toLocaleString();
+                    const lvlClass = l.level.toLowerCase() === 'info' ? 'level-info' 
+                                   : l.level.toLowerCase() === 'error' ? 'level-error' 
+                                   : 'level-warn';
+                    
+                    return `
+                    <tr>
+                        <td class="log-time">${time}</td>
+                        <td><span class="log-level ${lvlClass}">${l.level.toUpperCase()}</span></td>
+                        <td>${l.user_name || 'System'} (${l.role || 'system'})</td>
+                        <td class="log-action">${l.action}</td>
+                        <td>${l.description}</td>
+                    </tr>`;
+                }).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--gray);">No logs found.</td></tr>';
+            }
+        } catch (e) {
+            console.error('Failed to load logs:', e);
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#ef4444;">Error fetching logs.</td></tr>';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadLogs);
+    </script>
+</body>
+</html>

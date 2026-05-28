@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Event Detail – UniEvents | Addis Ababa University</title>
+  <meta name="description" content="View full details and register for this campus event." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .event-hero {
+      border-radius: var(--radius-xl);
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .meta-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .meta-icon { font-size: 1.4rem; }
+    .meta-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .meta-value { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); margin-top: 2px; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 2rem;
+      align-items: start;
+    }
+    .register-card {
+      position: sticky;
+      top: calc(var(--nav-h) + 1.5rem);
+    }
+    @media (max-width: 900px) {
+      .detail-layout { grid-template-columns: 1fr; }
+      .register-card { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div id="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">🎓</div>
+      UniEvents
+    </div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="events.html" class="active">Events</a>
+      <a href="create_event.html">Create Event</a>
+      <a href="my_events.html">My Events</a>
+      <a href="career_opportunities.html">Careers</a>
+      
+    </div>
+    <div class="nav-actions">
+      <div class="nav-avatar" id="nav-avatar" onclick="window.location.href='profile.html'"></div>
+      <button class="btn btn-ghost btn-sm" onclick="Auth.logout()">Sign Out</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav-overlay" id="nav-overlay" onclick="closeMobileNav()"></div>
+  <div class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-header">
+      <div class="mobile-nav-brand"><span>🎓</span> UniEvents</div>
+      <button class="mobile-nav-close" onclick="closeMobileNav()">✕</button>
+    </div>
+    <div class="mobile-nav-section">Navigation</div>
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="events.html" class="active">📅 Browse Events</a>
+    <a href="create_event.html">✏️ Create Event</a>
+    <a href="my_events.html">📋 My Events</a>
+    <a href="career_opportunities.html">💼 Careers</a>
+    
+    <a href="profile.html">👤 Profile</a>
+    <div class="mobile-nav-footer">
+      <div class="mobile-nav-item" onclick="Auth.logout()" style="color:var(--danger);">🚪 Sign Out</div>
+    </div>
+  </div>
+
+  <div class="page-wrapper">
+    <div class="container">
+
+      <a href="events.html" class="btn btn-ghost btn-sm mb-3" style="display:inline-flex;align-items:center;gap:6px;">
+        ← Back to Events
+      </a>
+
+      <!-- Hero Banner -->
+      <div class="event-hero" id="event-hero"></div>
+
+      <div class="detail-layout">
+        <!-- Left: Description + Meta -->
+        <div>
+          <div class="d-flex align-center gap-2 mb-2">
+            <span class="badge badge-success" id="event-status-badge">✅ Approved</span>
+            <span class="badge badge-primary" id="event-category-badge"></span>
+          </div>
+          <h1 id="event-title" style="font-family:'Outfit',sans-serif;font-size:2rem;font-weight:800;margin-bottom:1rem;line-height:1.2;"></h1>
+
+          <!-- Meta Grid -->
+          <div class="detail-meta-grid" id="meta-grid"></div>
+
+          <!-- Description -->
+          <div class="card mb-3">
+            <h3 style="font-weight:700;margin-bottom:0.75rem;">📄 About this Event</h3>
+            <p id="event-description" style="color:var(--text-secondary);line-height:1.75;"></p>
+          </div>
+
+          <!-- Tags -->
+          <div class="card mb-3">
+            <h3 style="font-weight:700;margin-bottom:0.75rem;">🏷️ Tags</h3>
+            <div class="tag-list" id="event-tags"></div>
+          </div>
+
+          <!-- Organizer -->
+          <div class="card">
+            <h3 style="font-weight:700;margin-bottom:0.875rem;">👥 Organizer</h3>
+            <div class="d-flex align-center gap-3">
+              <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🎓</div>
+              <div>
+                <div id="event-organizer" style="font-weight:600;"></div>
+                <div style="font-size:0.82rem;color:var(--text-muted);">Student Club · Addis Ababa University</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Register Card -->
+        <div class="register-card">
+          <div class="card card-lg">
+            <div style="text-align:center;margin-bottom:1.5rem;">
+              <div style="font-size:2.5rem;margin-bottom:0.5rem;" id="reg-emoji">🎟️</div>
+              <h3 style="font-family:'Outfit',sans-serif;font-weight:800;font-size:1.2rem;">Register for this Event</h3>
+              <p style="color:var(--text-secondary);font-size:0.88rem;margin-top:4px;">Secure your spot today</p>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-between text-sm mb-1">
+                <span style="color:var(--text-secondary);">Spots filled</span>
+                <span id="cap-text" style="font-weight:600;"></span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="cap-bar" style="width:0%"></div>
+              </div>
+              <div style="font-size:0.78rem;color:var(--text-muted);text-align:right;margin-top:4px;" id="spots-left"></div>
+            </div>
+
+            <button class="btn btn-primary btn-block btn-lg" id="reg-btn" onclick="doRegister()">
+              🎟️ Register Now
+            </button>
+            <button class="btn btn-outline btn-block mt-2" onclick="shareEvent()">
+              📤 Share Event
+            </button>
+
+            <div class="divider"></div>
+
+            <div style="font-size:0.82rem;color:var(--text-muted);">
+              <div style="margin-bottom:6px;">🔒 Your registration is secure</div>
+              <div>📧 Confirmation will appear in your dashboard</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    renderNavUser();
+
+    (async () => {
+      const params = new URLSearchParams(window.location.search);
+      const eventId = parseInt(params.get('id')) || 0;
+      try {
+        const res = await fetch('backend/api/events/list_approved.php');
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Could not load event');
+        const events = data.data || [];
+        const ev = events.find(e => Number(e.id) === Number(eventId)) || events[0];
+        if (!ev) { document.getElementById('event-title').textContent = 'Event not found'; return; }
+
+        const catEmojis = { Technology:'💻', Cultural:'🎭', Career:'🚀', Arts:'🎨', Sports:'⚽', Wellbeing:'🧠', Academic:'📚', Social:'🤝', General:'📅' };
+        const catGrads  = {
+          Technology:'linear-gradient(135deg,#7C3AED,#3B82F6)',
+          Cultural:'linear-gradient(135deg,#F59E0B,#EF4444)',
+          Career:'linear-gradient(135deg,#10B981,#06B6D4)',
+          Arts:'linear-gradient(135deg,#EC4899,#8B5CF6)',
+          Sports:'linear-gradient(135deg,#3B82F6,#6366F1)',
+          Wellbeing:'linear-gradient(135deg,#A78BFA,#06B6D4)',
+          Academic:'linear-gradient(135deg,#6366F1,#7C3AED)',
+          Social:'linear-gradient(135deg,#F97316,#EF4444)',
+          General:'linear-gradient(135deg,#64748b,#94a3b8)'
+        };
+
+        const emoji = catEmojis[ev.category] || '📅';
+        const grad  = catGrads[ev.category] || catGrads.General;
+
+        document.getElementById('event-hero').style.background = grad;
+        document.getElementById('event-hero').textContent = emoji;
+        document.getElementById('reg-emoji').textContent = emoji;
+
+        document.getElementById('event-title').textContent = ev.title;
+        document.getElementById('event-description').textContent = ev.description || '';
+        document.getElementById('event-category-badge').textContent = ev.category || 'General';
+        document.getElementById('event-organizer').textContent = ev.organizer_name || '';
+
+        const registered = Number(ev.registration_count || 0);
+        const capacity   = Number(ev.expected_size || ev.capacity || 0);
+        const isFull     = capacity > 0 && registered >= capacity;
+        document.getElementById('event-status-badge').textContent = isFull ? '🔴 Full' : '✅ Approved';
+        document.getElementById('event-status-badge').className = `badge badge-${isFull ? 'danger' : 'success'}`;
+
+        const meta = [
+          { icon: '📅', label: 'Date', value: formatDate(ev.date) },
+          { icon: '🕐', label: 'Time', value: formatTime(ev.date) },
+          { icon: '📍', label: 'Location', value: ev.location || '' },
+          { icon: '👥', label: 'Capacity', value: `${registered} / ${capacity} registered` }
+        ];
+        document.getElementById('meta-grid').innerHTML = meta.map(m => `
+          <div class="meta-item">
+            <span class="meta-icon">${m.icon}</span>
+            <div>
+              <div class="meta-label">${m.label}</div>
+              <div class="meta-value">${m.value}</div>
+            </div>
+          </div>`).join('');
+
+        // Tags (use category as single tag)
+        document.getElementById('event-tags').innerHTML = `<span class="badge badge-primary">${ev.category || 'General'}</span>`;
+
+        const pct = capacity > 0 ? Math.round((registered / capacity) * 100) : 0;
+        document.getElementById('cap-bar').style.width = pct + '%';
+        document.getElementById('cap-text').textContent = `${registered} / ${capacity}`;
+        document.getElementById('spots-left').textContent = `${Math.max(0, capacity - registered)} spots remaining`;
+
+        // Check if already registered (optional local simulation)
+        const regs = getUserRegistrations();
+        if (regs.includes(Number(ev.id))) {
+          const btn = document.getElementById('reg-btn');
+          btn.textContent = '✅ Already Registered';
+          btn.disabled = true;
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-success');
+        }
+
+        window.doRegister = function() {
+          handleRegister(Number(ev.id));
+          const btn = document.getElementById('reg-btn');
+          btn.textContent = '✅ Registered!';
+          btn.disabled = true;
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-success');
+        };
+
+        window.shareEvent = function() {
+          if (navigator.share) {
+            navigator.share({ title: ev.title, text: ev.description, url: window.location.href });
+          } else {
+            navigator.clipboard.writeText(window.location.href);
+            showToast('Link copied to clipboard!', 'success');
+          }
+        };
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById('event-title').textContent = 'Could not load event';
+      }
+    })();
+  </script>
+  <script>
+    function toggleMobileNav() {
+      const nav = document.getElementById('mobile-nav');
+      const overlay = document.getElementById('nav-overlay');
+      const btn = document.getElementById('hamburger');
+      const isOpen = nav.classList.toggle('open');
+      overlay.style.display = isOpen ? 'block' : 'none';
+      setTimeout(() => overlay.classList.toggle('open', isOpen), 10);
+      btn.classList.toggle('open', isOpen);
+    }
+    function closeMobileNav() {
+      document.getElementById('mobile-nav').classList.remove('open');
+      const o = document.getElementById('nav-overlay');
+      o.classList.remove('open');
+      setTimeout(() => o.style.display = 'none', 250);
+      document.getElementById('hamburger').classList.remove('open');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Settings - Admin Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <button class="close-sidebar" id="closeSidebar">✕</button>
+        <div class="brand">UniEvent Admin<span>Management Console</span></div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <a href="user_management.html" class="nav-link">User Management</a>
+            <a href="system_logs.html" class="nav-link">System Logs</a>
+            <a href="activity_reports.html" class="nav-link">Activity Reports</a>
+            <a href="platform_settings.html" class="nav-link active" style="margin-top:20px;">Platform Settings</a>
+            <a href="index.html" class="nav-link" style="color:var(--danger); margin-top:auto;" onclick="localStorage.removeItem('uniAdminToken');localStorage.removeItem('uniAdminUser');">Logout</a>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <div style="flex-grow:1;"></div>
+            <div class="admin-profile">
+                <div class="avatar">Ad</div>
+            </div>
+        </header>
+
+        <main class="content" style="max-width: 900px;">
+            <div class="page-header" style="display: block;">
+                <h1 class="page-title">Platform Settings</h1>
+                <p class="page-subtitle">Manage global configuration for the University Event Management System.</p>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-header">General Configuration</div>
+                <div class="settings-body">
+                    <div class="form-group">
+                        <label class="form-label">University Name</label>
+                        <input type="text" class="form-input" value="Addis Ababa University" disabled>
+                        <span class="form-desc">This is displayed on the public event calendar. Cannot be changed.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-header">Automated Notifications</div>
+                <div class="settings-body">
+                    <div class="toggle-row">
+                        <div>
+                            <div class="form-label">Event Approval Alerts</div>
+                            <div class="form-desc">Automatically email organizers when their event is approved or rejected by a Faculty Advisor.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                    <hr style="border:0; border-top:1px solid #f1f5f9; margin: 0;">
+                    <div class="toggle-row">
+                        <div>
+                            <div class="form-label">24-Hour Event Reminders</div>
+                            <div class="form-desc">Send a reminder email to registered attendees 24 hours before the event starts.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-header">Integrations: Career &amp; Opportunities Aggregator</div>
+                <div class="settings-body">
+                    <div class="toggle-row">
+                        <div>
+                            <div class="form-label">Enable External API Sync</div>
+                            <div class="form-desc">Fetch scholarships, internships, and job market trends from external sources daily.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                    <div class="form-group" style="margin-top:10px;">
+                        <label class="form-label">API Fetch Frequency</label>
+                        <select class="form-input" style="width:200px;">
+                            <option>Every 6 Hours</option>
+                            <option selected>Every 12 Hours</option>
+                            <option>Daily</option>
+                            <option>Weekly</option>
+                        </select>
+                    </div>
+                    <div style="margin-top:12px; padding-top:12px; border-top:1px dashed #eef5fb;">
+                        <div class="form-label">Configured APIs</div>
+                        <div style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:8px;">Add external integrations (careers, scholarships). Test endpoints and manage configured providers below.</div>
+
+                        <div style="display:flex; gap:12px; margin-bottom:12px; align-items:flex-end;">
+                            <div style="flex:1;">
+                                <label class="form-label">Name</label>
+                                <input id="api-name" class="form-input" placeholder="Remotive Jobs / My Scholarships API">
+                            </div>
+                            <div style="width:160px;">
+                                <label class="form-label">Type</label>
+                                <select id="api-type" class="form-input">
+                                    <option value="careers">Careers</option>
+                                    <option value="scholarships">Scholarships</option>
+                                </select>
+                            </div>
+                            <div style="flex:2;">
+                                <label class="form-label">Endpoint URL</label>
+                                <input id="api-endpoint" class="form-input" placeholder="https://remotive.com/api/remote-jobs">
+                            </div>
+                            <div style="width:120px;">
+                                <button class="btn btn-primary" id="add-api-btn">Add / Save</button>
+                            </div>
+                        </div>
+
+                        <div style="overflow:auto; border:1px solid #eef5fb; border-radius:8px;">
+                            <table style="width:100%; border-collapse:collapse;">
+                                <thead style="background:#fbfdff;">
+                                    <tr>
+                                        <th style="text-align:left; padding:10px;">Name</th>
+                                        <th style="text-align:left; padding:10px;">Type</th>
+                                        <th style="text-align:left; padding:10px;">Endpoint</th>
+                                        <th style="text-align:left; padding:10px; width:180px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="integrations-table">
+                                    <tr><td colspan="4" style="text-align:center; padding:14px; color:var(--text-secondary);">Loading configured APIs…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: right; margin-bottom: 40px;">
+                <button class="btn btn-outline" style="margin-right:10px;">Cancel Changes</button>
+                <button class="btn btn-primary" onclick="alert('Settings saved successfully!')">Save Configuration</button>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+    // Integrations management
+    async function loadIntegrations() {
+        const tbody = document.getElementById('integrations-table');
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:14px;color:var(--text-secondary);">Loading configured APIs…</td></tr>';
+        try {
+            const res = await fetch('backend/api/integrations/get.php');
+            const data = await res.json();
+            if (!data.success) throw new Error(data.message || 'Failed');
+            const apis = data.data || [];
+            if (!apis.length) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:14px;color:var(--text-secondary);">No APIs configured.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = apis.map((a, i) => {
+                return `<tr data-index="${i}">
+                    <td style="padding:10px;">${escapeHtml(a.name)}</td>
+                    <td style="padding:10px;">${escapeHtml(a.type)}</td>
+                    <td style="padding:10px;"><input class="form-input integration-endpoint" data-index="${i}" value="${escapeHtml(a.endpoint)}" style="width:100%; padding:6px; box-sizing:border-box;"></td>
+                    <td style="padding:10px;">
+                        <button class="btn btn-icon btn-outline" onclick="testApi(${i})" title="Test" aria-label="Test">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <button class="btn btn-icon btn-warning" onclick="openApi(${i})" title="Open" aria-label="Open" style="margin-left:8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 13v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 3h6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 14L21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <button class="btn btn-icon btn-primary" onclick="saveSingleApi(${i})" title="Save" aria-label="Save" style="margin-left:8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 21v-8H7v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 3v6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <button class="btn btn-icon btn-outline" onclick="removeApi(${i})" title="Remove" aria-label="Remove" style="margin-left:8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        } catch (err) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:14px;color:var(--danger);">Could not load integrations.</td></tr>';
+            console.error(err);
+        }
+    }
+
+    function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;" })[c]); }
+
+    async function testApi(index) {
+        const input = document.querySelector(`tr[data-index="${index}"] .integration-endpoint`);
+        const endpoint = input ? input.value.trim() : '';
+        if (!endpoint) return alert('Endpoint not set');
+        try {
+            const r = await fetch(endpoint);
+            if (!r.ok) throw new Error('Status ' + r.status);
+            const text = await r.text();
+            alert('OK — endpoint reachable. Sample length: ' + text.length);
+        } catch (err) {
+            alert('Failed to reach endpoint: ' + err.message);
+        }
+    }
+
+    function openApi(index) {
+        const input = document.querySelector(`tr[data-index="${index}"] .integration-endpoint`);
+        const endpoint = input ? input.value.trim() : '';
+        if (!endpoint) return alert('Endpoint not set');
+        window.open(endpoint, '_blank');
+    }
+
+    async function saveSingleApi(index) {
+        const input = document.querySelector(`tr[data-index="${index}"] .integration-endpoint`);
+        const endpoint = input ? input.value.trim() : '';
+        if (!endpoint) return alert('Endpoint required');
+        try {
+            const res = await fetch('backend/api/integrations/get.php');
+            const data = await res.json();
+            const apis = data.data || [];
+            if (!apis[index]) return alert('API not found');
+            apis[index].endpoint = endpoint;
+            await saveApis(apis);
+            alert('API endpoint saved');
+            loadIntegrations();
+        } catch (err) {
+            alert('Save failed: ' + err.message);
+        }
+    }
+
+    async function removeApi(index) {
+        if (!confirm('Remove this API?')) return;
+        const res = await fetch('backend/api/integrations/get.php');
+        const data = await res.json(); const apis = data.data || [];
+        apis.splice(index,1);
+        await saveApis(apis);
+        loadIntegrations();
+    }
+
+    async function saveApis(apis) {
+        const token = localStorage.getItem('uniAdminToken');
+        const res = await fetch('backend/api/integrations/save.php', {
+            method: 'POST', headers: { 'Content-Type':'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ apis })
+        });
+        const data = await res.json(); if (!data.success) throw new Error(data.message || 'Save failed');
+        return data;
+    }
+
+    document.getElementById('add-api-btn').addEventListener('click', async () => {
+        const name = document.getElementById('api-name').value.trim();
+        const type = document.getElementById('api-type').value;
+        const endpoint = document.getElementById('api-endpoint').value.trim();
+        if (!name || !endpoint) return alert('Name and endpoint required');
+        try {
+            const res = await fetch('backend/api/integrations/get.php');
+            const data = await res.json(); const apis = data.data || [];
+            apis.push({ name, type, endpoint });
+            await saveApis(apis);
+            document.getElementById('api-name').value=''; document.getElementById('api-endpoint').value='';
+            loadIntegrations();
+            alert('API saved');
+        } catch (err) {
+            alert('Save failed: ' + err.message);
+        }
+    });
+
+    loadIntegrations();
+    </script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Admin Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <button class="close-sidebar" id="closeSidebar">✕</button>
+        <div class="brand">UniEvent Admin<span>Management Console</span></div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <a href="user_management.html" class="nav-link active">User Management</a>
+            <a href="system_logs.html" class="nav-link">System Logs</a>
+            <a href="activity_reports.html" class="nav-link">Activity Reports</a>
+            <a href="platform_settings.html" class="nav-link" style="margin-top:20px;">Platform Settings</a>
+            <a href="index.html" class="nav-link" style="color:var(--danger); margin-top:auto;" onclick="localStorage.removeItem('uniAdminToken');localStorage.removeItem('uniAdminUser');">Logout</a>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <!-- topbar search removed; admin search available on dashboard only -->
+            <div class="admin-profile">
+                <div class="avatar">Ad</div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">User Management</h1>
+                    <p class="page-subtitle">Manage system access for students, clubs, and faculty.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openModal('addUserModal')">+ Add New User</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="filter-group">
+                        <select class="filter-select">
+                            <option value="">All Roles</option>
+                            <option value="student">Students</option>
+                            <option value="faculty">Faculty Advisors</option>
+                            <option value="admin">Administrators</option>
+                        </select>
+                        <select class="filter-select">
+                            <option value="">All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-outline">Export List</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name / Email</th>
+                                <th>Department</th>
+                                <th>Role</th>
+                                <th>Rep</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr id="loadingRow">
+                                <td colspan="6" style="text-align:center; padding:2rem; color:var(--gray);">Loading users…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New User</h2>
+                <button class="modal-close" onclick="closeModal('addUserModal')">✕</button>
+            </div>
+            <form id="addUserForm" onsubmit="submitAddUser(event)">
+                <div class="modal-body">
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="add-name" class="form-input" placeholder="e.g. John Doe" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" id="add-email" class="form-input" placeholder="e.g. john@uni.edu" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="add-password" class="form-input" placeholder="At least 6 characters" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label">Role</label>
+                        <select id="add-role" class="form-input" required>
+                            <option value="student">Student</option>
+                            <option value="faculty_advisor">Faculty Advisor</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <input type="text" id="add-dept" class="form-input" placeholder="e.g. Computer Science">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label">Student Rep</label>
+                        <label style="display:flex;align-items:center;gap:8px;">
+                          <input type="checkbox" id="add-is-rep" />
+                          <span>Assign as class rep</span>
+                        </label>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <!-- Event Quota removed per request -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('addUserModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="add-submit-btn">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit User</h2>
+                <button class="modal-close" onclick="closeModal('editUserModal')">✕</button>
+            </div>
+            <form id="editUserForm" onsubmit="submitEditUser(event)">
+                <input type="hidden" id="edit-id">
+                <div class="modal-body">
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="edit-name" class="form-input" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" id="edit-email" class="form-input" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label">Role</label>
+                        <select id="edit-role" class="form-input" required>
+                            <option value="student">Student</option>
+                            <option value="faculty_advisor">Faculty Advisor</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label">Department</label>
+                        <input type="text" id="edit-dept" class="form-input">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label">Student Rep</label>
+                        <label style="display:flex;align-items:center;gap:8px;">
+                          <input type="checkbox" id="edit-is-rep" />
+                          <span>Assign as class rep</span>
+                        </label>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <!-- Event Quota removed per request -->
+                    </div>
+                    <hr style="margin: 20px 0; border: 0; border-top: 1px solid #f1f5f9;">
+                    <div class="form-group">
+                        <label class="form-label">Reset Password (Optional)</label>
+                        <div style="display:flex; gap:10px;">
+                            <input type="password" id="edit-password" class="form-input" placeholder="Leave blank to keep current" style="flex-grow:1;">
+                            <button type="button" class="btn btn-outline" onclick="document.getElementById('edit-password').value='password123'">Reset to Default</button>
+                        </div>
+                        <p class="form-desc" style="margin-top:4px;">Default is <code>password123</code></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('editUserModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="edit-submit-btn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+    let allUsers = [];
+
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    // ── User Management: Load users from API ──────────────────
+    async function loadUsers() {
+        const token = localStorage.getItem('uniAdminToken');
+        const tbody = document.getElementById('usersTableBody');
+
+        if (!token) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:#ef4444;">Not logged in. <a href="index.html">Click here to login.</a></td></tr>`;
+            return;
+        }
+
+        try {
+            const res = await fetch('backend/api/users/list.php', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+
+            if (!data.success) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:#ef4444;">Error: ${data.message}</td></tr>`;
+                return;
+            }
+
+            allUsers = data.data;
+            renderUsers(allUsers);
+
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:#ef4444;">Failed to load users. Check server connection.</td></tr>`;
+        }
+    }
+
+    function renderUsers(users) {
+        const tbody = document.getElementById('usersTableBody');
+        if (!users || users.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray);">No users found.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = users.map(u => {
+            const initials = u.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+            const roleLabel = u.role === 'faculty_advisor' ? 'Faculty Advisor'
+                            : u.role === 'admin' ? 'Administrator'
+                            : 'Student';
+            const isActive = u.status === 'active';
+            const toggleBtn = isActive
+                ? `<button class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;color:var(--danger);border-color:#fca5a5;" onclick="toggleUserStatus(this, ${u.id}, 'inactive')">Deactivate</button>`
+                : `<button class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;color:var(--success);border-color:#86efac;" onclick="toggleUserStatus(this, ${u.id}, 'active')">Activate</button>`;
+
+            return `
+            <tr id="user-row-${u.id}">
+                <td>
+                    <div class="user-info">
+                        <div class="user-avatar">${initials}</div>
+                        <div>
+                            <div style="font-weight:500; color:var(--dark);">${u.name}</div>
+                            <div style="font-size:0.8rem;color:var(--gray);">${u.email}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>${u.department || '—'}</td>
+                <td><span class="role-badge">${roleLabel}</span></td>
+                <td>${u.role === 'student' ? (u.is_rep ? '<span class="role-badge" style="background:rgba(16,185,129,0.12);color:#059669;">Yes</span>' : 'No') : '—'}</td>
+                <td><span class="status ${u.status}">${isActive ? 'Active' : 'Inactive'}</span></td>
+                <td>
+                    <button class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;margin-right:4px;" onclick="openEditModal(${u.id})">Edit</button>
+                    ${toggleBtn}
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function openEditModal(userId) {
+        const user = allUsers.find(u => u.id == userId);
+        if (!user) return;
+
+        document.getElementById('edit-id').value = user.id;
+        document.getElementById('edit-name').value = user.name;
+        document.getElementById('edit-email').value = user.email;
+        document.getElementById('edit-role').value = user.role;
+        document.getElementById('edit-dept').value = user.department || '';
+        document.getElementById('edit-is-rep').checked = !!user.is_rep;
+        document.getElementById('edit-password').value = ''; // Clear password field
+
+        openModal('editUserModal');
+    }
+
+    async function submitAddUser(e) {
+        e.preventDefault();
+        const btn = document.getElementById('add-submit-btn');
+        const token = localStorage.getItem('uniAdminToken');
+
+        const payload = {
+            name: document.getElementById('add-name').value,
+            email: document.getElementById('add-email').value,
+            password: document.getElementById('add-password').value,
+            role: document.getElementById('add-role').value,
+            department: document.getElementById('add-dept').value,
+            is_rep: document.getElementById('add-is-rep').checked
+        };
+
+        btn.disabled = true;
+        btn.textContent = 'Creating…';
+
+        try {
+            const res = await fetch('backend/api/users/create.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.success) {
+                closeModal('addUserModal');
+                document.getElementById('addUserForm').reset();
+                loadUsers();
+            } else {
+                alert(data.message);
+            }
+        } catch (err) {
+            alert('Failed to create user.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Create User';
+        }
+    }
+
+    async function submitEditUser(e) {
+        e.preventDefault();
+        const btn = document.getElementById('edit-submit-btn');
+        const token = localStorage.getItem('uniAdminToken');
+
+        const payload = {
+            id: document.getElementById('edit-id').value,
+            name: document.getElementById('edit-name').value,
+            email: document.getElementById('edit-email').value,
+            role: document.getElementById('edit-role').value,
+            department: document.getElementById('edit-dept').value,
+            is_rep: document.getElementById('edit-is-rep').checked,
+            password: document.getElementById('edit-password').value
+        };
+
+        btn.disabled = true;
+        btn.textContent = 'Saving…';
+
+        try {
+            const res = await fetch('backend/api/users/update.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.success) {
+                closeModal('editUserModal');
+                loadUsers();
+            } else {
+                alert(data.message);
+            }
+        } catch (err) {
+            alert('Failed to update user.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Save Changes';
+        }
+    }
+
+    async function toggleUserStatus(btn, userId, newStatus) {
+        const token = localStorage.getItem('uniAdminToken');
+        btn.disabled = true;
+        const oldText = btn.textContent;
+        btn.textContent = 'Updating…';
+
+        try {
+            const res = await fetch('backend/api/users/toggle_status.php', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify({ user_id: userId, status: newStatus })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                loadUsers(); // Refresh list to update all states
+            } else {
+                alert('Error: ' + data.message);
+                btn.disabled = false;
+                btn.textContent = oldText;
+            }
+        } catch (err) {
+            alert('Failed to update user status.');
+            btn.disabled = false;
+            btn.textContent = oldText;
+        }
+    }
+
+    loadUsers();
+    </script>
+</body>
+</html>

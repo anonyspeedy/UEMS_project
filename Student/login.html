@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Login – UniEvents | Addis Ababa University</title>
+  <meta name="description" content="Sign in to the Addis Ababa University Event Management System to discover, create and register for campus events." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Mobile-first responsive login design */
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1rem;
+      background: var(--bg-dark);
+    }
+    .login-wrap {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      animation: fadeInUp 0.6s ease-out;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .brand-header {
+      text-align: center;
+      padding-bottom: 0.5rem;
+    }
+    .brand-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      margin: 0 auto 1.25rem;
+      box-shadow: 0 12px 40px rgba(124,58,237,0.3);
+      transition: transform 0.3s ease;
+    }
+    .brand-logo:hover { transform: scale(1.05); }
+    .brand-header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff, var(--primary-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 0;
+    }
+    .brand-header p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-top: 0.5rem;
+    }
+    .tab-switcher {
+      display: flex;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 6px;
+      gap: 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      text-align: center;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+    }
+    .tab-btn:active { transform: scale(0.98); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(124,58,237,0.35);
+    }
+    .card {
+      animation: slideIn 0.4s ease-out;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .login-footer {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .login-footer a {
+      color: var(--primary-light);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .login-footer a:hover { color: var(--primary); }
+    .form-control, .form-label {
+      width: 100%;
+    }
+    .form-control {
+      min-height: 48px;
+      font-size: 1rem;
+      padding: 12px 16px;
+    }
+    .form-control:active, .form-control:focus {
+      min-height: 48px;
+    }
+    .btn {
+      min-height: 48px;
+      font-size: 1rem;
+      padding: 12px 20px;
+    }
+    .divider-text {
+      font-size: 0.9rem;
+    }
+    /* Tablet and up */
+    @media (min-width: 640px) {
+      .login-wrap { gap: 2.5rem; }
+      .brand-header h1 { font-size: 2.2rem; }
+      .brand-logo { width: 80px; height: 80px; font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div id="toast-container"></div>
+
+  <div class="login-wrap">
+    <div class="brand-header">
+      <div class="brand-logo">🎓</div>
+      <h1>UniEvents</h1>
+      <p>Addis Ababa University · Event Management</p>
+    </div>
+
+    <!-- Tab Switcher -->
+    <div class="tab-switcher">
+      <button class="tab-btn active" id="tab-login"  onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn"        id="tab-register" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <!-- Login Form -->
+    <div class="card card-lg" id="login-form">
+      <h2 class="font-outfit font-bold mb-3" style="font-size:1.3rem;font-family:'Outfit',sans-serif;margin-bottom:1.75rem;">Welcome back 👋</h2>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">University Email</label>
+          <div class="input-group">
+            <span class="input-icon">✉️</span>
+            <input id="login-email" class="form-control" type="email" placeholder="you@aau.edu.et" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-group">
+            <span class="input-icon">🔒</span>
+            <input id="login-password" class="form-control" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+            <span class="input-icon-right" onclick="togglePass('login-password')" role="button" tabindex="0">👁️</span>
+          </div>
+        </div>
+        <div class="d-flex justify-between align-center mb-4" style="font-size:0.9rem;gap:1rem;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text-secondary);">
+            <input type="checkbox" />
+            <span>Remember me</span>
+          </label>
+          <a href="forgot_password.html" style="color:var(--primary-light);text-decoration:none;">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-btn">
+          Sign In →
+        </button>
+      </form>
+
+      
+    </div>
+
+    <!-- Register Form (hidden) -->
+    <div class="card card-lg hidden" id="register-form">
+      <h2 style="font-size:1.3rem;font-family:'Outfit',sans-serif;font-weight:700;margin-bottom:1.75rem;">Create your account</h2>
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <div class="input-group">
+            <span class="input-icon">👤</span>
+            <input id="reg-name" class="form-control" type="text" placeholder="Abebe Kebede" autocomplete="name" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">University Email</label>
+          <div class="input-group">
+            <span class="input-icon">✉️</span>
+            <input id="reg-email" class="form-control" type="email" placeholder="you@aau.edu.et" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <div class="input-group">
+            <span class="input-icon">🏛️</span>
+            <select id="reg-dept" class="form-control" required style="cursor:pointer;">
+              <option value="">Select your department</option>
+              <option>Computer Science</option>
+              <option>Electrical Engineering</option>
+              <option>Business Administration</option>
+              <option>Medicine</option>
+              <option>Law</option>
+              <option>Social Sciences</option>
+              <option>Natural Sciences</option>
+              <option>Arts & Humanities</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-group">
+            <span class="input-icon">🔒</span>
+            <input id="reg-password" class="form-control" type="password" placeholder="Min. 8 characters" autocomplete="new-password" required minlength="8" />
+            <span class="input-icon-right" onclick="togglePass('reg-password')" role="button" tabindex="0">👁️</span>
+          </div>
+        </div>
+        <div class="form-group mb-4">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:0.9rem;color:var(--text-secondary);">
+            <input type="checkbox" required style="margin-top:4px;min-width:20px;" />
+            <span>I agree to the <a href="#" style="color:var(--primary-light);text-decoration:none;">Terms of Use &amp; Privacy Policy</a></span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account →</button>
+      </form>
+    </div>
+
+    <div class="login-footer">
+      Having trouble? <a href="#">Contact Support</a>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    function switchTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden',  isLogin);
+      document.getElementById('tab-login').classList.toggle('active',    isLogin);
+      document.getElementById('tab-register').classList.toggle('active', !isLogin);
+    }
+
+    function togglePass(id) {
+      const el = document.getElementById(id);
+      const isPassword = el.type === 'password';
+      el.type = isPassword ? 'text' : 'password';
+      el.parentElement.querySelector('.input-icon-right').textContent = isPassword ? '🙈' : '👁️';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email    = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      if (!email || !password) return;
+
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+
+      try {
+        const res = await fetch('backend/api/auth/login.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Login failed');
+
+        Auth.setUser({
+            token: data.data.token,
+            ...data.data.user
+        });
+        showToast('Welcome back! Redirecting…', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 800);
+      } catch (err) {
+        showToast(err.message, 'danger');
+        btn.disabled = false;
+        btn.textContent = 'Sign In →';
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name  = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const dept  = document.getElementById('reg-dept').value;
+      const password = document.getElementById('reg-password').value;
+
+      try {
+        const res = await fetch('backend/api/auth/register.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, department: dept, password })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Registration failed');
+
+        Auth.setUser({
+            token: data.data.token,
+            ...data.data.user
+        });
+        showToast('Account created! Redirecting…', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 900);
+      } catch (err) {
+        showToast(err.message, 'danger');
+      }
+    }
+
+    
+
+    if (Auth.getUser()) window.location.href = 'dashboard.html';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('input[type="email"]').forEach(el => {
+        el.addEventListener('blur', () => el.value = el.value.trim());
+      });
+    });
+  </script>
+</body>
+</html>

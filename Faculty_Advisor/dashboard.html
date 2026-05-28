@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Advisor Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    
+    <!-- Mobile Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Event Hub</h2>
+            <button class="close-sidebar" id="closeSidebar">✕</button>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-link active">Dashboard</a>
+            <a href="pending_approvals.html" class="nav-link">Pending Approvals</a>
+            <a href="event_history.html" class="nav-link">Event History</a>
+            <a href="profile_settings.html" class="nav-link">Profile Settings</a>
+            <a href="index.html" onclick="localStorage.removeItem('ems_user')" class="nav-link" style="color:var(--danger); margin-top:auto;">Logout</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <div class="user-profile">
+                <span class="user-name">Dr. Alem</span>
+                <div class="avatar">A</div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="page-header">
+                <h1 class="page-title">Welcome back, Dr. Alem</h1>
+                <p class="page-subtitle">Here is what requires your attention today.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>Pending Event Proposals</span>
+                    <span id="pending-count" style="font-size:0.9rem; color:var(--gray); font-weight:normal;">0 events pending</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Event Title</th>
+                                <th>Organizer</th>
+                                <th>Date &amp; Location</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eventsTableBody">
+                            <tr><td colspan="5" style="text-align:center; padding: 30px; color:var(--gray);">Loading pending events...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const tbody = document.getElementById('eventsTableBody');
+            try {
+                const userObj = JSON.parse(localStorage.getItem('ems_user') || '{}');
+                const token = userObj.token || '';
+                const res = await fetch('backend/api/events/list.php?status=pending', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const count = data.data ? data.data.length : 0;
+                    document.getElementById('pending-count').textContent = count + ' event' + (count === 1 ? '' : 's') + ' pending';
+                    if (count > 0) {
+                        tbody.innerHTML = '';
+                        data.data.forEach(ev => {
+                            const date = new Date(ev.date).toLocaleDateString();
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>
+                                    <strong>${ev.title}</strong><br>
+                                    <span style="font-size:0.85rem; color:var(--gray);">${ev.category}</span>
+                                </td>
+                                <td>${ev.organizer_name || 'Unknown'}<br><span style="font-size:0.85rem; color:var(--gray);">Student</span></td>
+                                <td>${date}<br><span style="font-size:0.85rem; color:var(--gray);">${ev.location}</span></td>
+                                <td><span class="status-badge" style="background:#fef3c7; color:#b45309; padding:4px 8px; border-radius:6px; font-size:0.8rem; font-weight:600;">Pending</span></td>
+                                <td class="actions">
+                                    <button class="btn btn-approve" style="background:#dcfce7; border:1px solid #166534; color:#166534; padding:6px 12px; border-radius:6px; margin-right:5px; cursor:pointer;" onclick="handleAction(this, 'approved', ${ev.id})">Approve</button>
+                                    <button class="btn btn-reject" style="background:#fee2e2; border:1px solid #991b1b; color:#991b1b; padding:6px 12px; border-radius:6px; cursor:pointer;" onclick="handleAction(this, 'rejected', ${ev.id})">Reject</button>
+                                </td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 30px; color:var(--gray);">No pending event proposals.</td></tr>';
+                    }
+                } else {
+                    throw new Error(data.message || 'Error fetching events');
+                }
+            } catch (err) {
+                console.error(err);
+                if (err.message.includes('Unauthorized') || err.message.includes('log in')) {
+                    localStorage.removeItem('ems_user');
+                    window.location.href = 'index.html';
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 30px; color:var(--danger);">Error loading events.</td></tr>';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

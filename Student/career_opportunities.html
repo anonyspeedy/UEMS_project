@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Career &amp; Opportunities – UniEvents | Student Portal</title>
+  <meta name="description"
+    content="Explore internships, scholarships, and job market trends curated for your department." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ── Page-specific overrides ── */
+    .opp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .opp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .opp-card-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .opp-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .active-pill {
+      font-size: 0.75rem;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34D399;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    /* Stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .stat-box {
+      background: var(--bg-card-hover);
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+
+    .stat-box h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .stat-box p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* Opportunity list items */
+    .opp-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex-grow: 1;
+      border-top: 1px solid var(--border);
+    }
+
+    .opp-item {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+    }
+
+    .opp-item:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .opp-item:last-child {
+      border-bottom: none;
+    }
+
+    .opp-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+    }
+
+    .opp-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .opp-age {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-left: 1rem;
+    }
+
+    .opp-card-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Trend bars */
+    .trend-section {
+      padding: 1.25rem 1.5rem;
+      flex-grow: 1;
+    }
+
+    .trend-item {
+      margin-bottom: 1.25rem;
+    }
+
+    .trend-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .trend-demand {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .trend-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .trend-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      border-radius: 99px;
+      transition: width 1s ease;
+    }
+
+    .trend-bar-fill.purple {
+      background: linear-gradient(90deg, #a78bfa, #7c3aed);
+    }
+
+    .opp-recommendation {
+      padding: 1rem 1.5rem;
+      background: rgba(124, 58, 237, 0.08);
+      border-top: 1px solid rgba(124, 58, 237, 0.2);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin-top: auto;
+    }
+
+    @media (max-width: 768px) {
+      .opp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">🎓</div>
+      UniEvents
+    </div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="events.html">Events</a>
+      <a href="create_event.html">Create Event</a>
+      <a href="my_events.html">My Events</a>
+      <a href="career_opportunities.html" class="active">Careers</a>
+    </div>
+    <div class="nav-actions">
+      <div class="nav-avatar" id="nav-avatar" title="Profile" onclick="window.location.href='profile.html'"></div>
+      <button class="btn btn-ghost btn-sm" onclick="Auth.logout()">Sign Out</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav-overlay" id="nav-overlay" onclick="closeMobileNav()"></div>
+  <div class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-header">
+      <div class="mobile-nav-brand"><span>🎓</span> UniEvents</div>
+      <button class="mobile-nav-close" onclick="closeMobileNav()">✕</button>
+    </div>
+    <div class="mobile-nav-section">Navigation</div>
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="events.html">📅 Browse Events</a>
+    <a href="create_event.html">✏️ Create Event</a>
+    <a href="my_events.html">📋 My Events</a>
+    <a href="career_opportunities.html" class="active">💼 Careers</a>
+    <a href="profile.html">👤 Profile</a>
+    <div class="mobile-nav-footer">
+      <div class="mobile-nav-item" onclick="Auth.logout()" style="color:var(--danger);">🚪 Sign Out</div>
+    </div>
+  </div>
+
+  <div class="page-wrapper">
+    <div class="container">
+
+      <!-- Page Hero -->
+      <div class="page-hero" style="text-align:left; padding: 2rem 0 1.5rem;">
+        <h1 style="font-size:clamp(1.6rem,4vw,2.4rem);">Career &amp; Opportunities</h1>
+        <p style="margin:0.5rem 0 0; max-width:560px;">Internships, scholarships, and job market insights curated for
+          your academic profile.</p>
+      </div>
+
+      <div class="opp-grid">
+
+        <!-- Internships & Scholarships -->
+        <div class="opp-card">
+          <div class="opp-card-header">
+            <div class="opp-card-title">💼 Aggregated Opportunities</div>
+            <span class="active-pill">LIVE</span>
+          </div>
+          <div class="stats-row" id="career-stats">
+            <div class="stat-box">
+              <h3 id="stat-internships">—</h3>
+              <p>Internships</p>
+            </div>
+            <div class="stat-box">
+              <h3 id="stat-scholarships" style="color:var(--accent);">—</h3>
+              <p>Scholarships</p>
+            </div>
+            <div class="stat-box">
+              <h3 id="stat-status" style="color:var(--warning); font-size:1.1rem; padding-top:0.4rem;">—</h3>
+              <p>API Status</p>
+            </div>
+          </div>
+          <ul class="opp-list" id="career-list">
+            <li class="opp-item" id="career-loading" style="text-align:center;color:var(--text-muted);">Loading opportunities…</li>
+          </ul>
+          <div class="opp-card-footer">
+            <button class="btn btn-outline" id="view-all" style="width:100%; border-color:var(--border);">View All Opportunities →</button>
+          </div>
+        </div>
+
+        <!-- Scholarships (external) -->
+        <div class="opp-card">
+          <div class="opp-card-header">
+            <div class="opp-card-title">🎓 Scholarships & Grants</div>
+            <span class="active-pill" id="scholarship-status">LIVE</span>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box">
+              <h3 id="sch-count">—</h3>
+              <p>Scholarships</p>
+            </div>
+            <div class="stat-box">
+              <h3 id="sch-source">—</h3>
+              <p>Source</p>
+            </div>
+            <div class="stat-box">
+              <h3 id="sch-status" style="color:var(--warning); font-size:1.1rem; padding-top:0.4rem;">—</h3>
+              <p>API Status</p>
+            </div>
+          </div>
+          <ul class="opp-list" id="scholarship-list">
+            <li class="opp-item" id="sch-loading" style="text-align:center;color:var(--text-muted);">Loading scholarships…</li>
+          </ul>
+          <div class="opp-card-footer">
+            <button class="btn btn-outline" id="sch-view-all" style="width:100%; border-color:var(--border);">View All Scholarships →</button>
+          </div>
+        </div>
+
+        <!-- Job Market Trends -->
+        <div class="opp-card">
+          <div class="opp-card-header">
+            <div class="opp-card-title">📈 Job Market Trends &amp; Skill Demand</div>
+            <button class="btn btn-ghost btn-sm">Filter ▼</button>
+          </div>
+          <p style="padding: 1rem 1.5rem 0; font-size:0.88rem; color:var(--text-secondary);">Most in-demand skills right
+            now — used to personalise your event and course recommendations.</p>
+
+          <div class="trend-section">
+            <div class="trend-item">
+              <div class="trend-header">
+                <span>Artificial Intelligence / ML</span>
+                <span class="trend-demand badge badge-primary">High Demand</span>
+              </div>
+              <div class="trend-bar-bg">
+                <div class="trend-bar-fill purple" style="width: 92%;"></div>
+              </div>
+            </div>
+            <div class="trend-item">
+              <div class="trend-header">
+                <span>Data Science &amp; Analytics</span>
+                <span class="trend-demand badge badge-primary">High Demand</span>
+              </div>
+              <div class="trend-bar-bg">
+                <div class="trend-bar-fill" style="width: 85%;"></div>
+              </div>
+            </div>
+            <div class="trend-item">
+              <div class="trend-header">
+                <span>Cloud Computing (AWS, Azure)</span>
+                <span class="trend-demand badge badge-muted">Steady</span>
+              </div>
+              <div class="trend-bar-bg">
+                <div class="trend-bar-fill" style="width: 78%;"></div>
+              </div>
+            </div>
+            <div class="trend-item">
+              <div class="trend-header">
+                <span>Digital Marketing &amp; SEO</span>
+                <span class="trend-demand badge badge-accent">Growing</span>
+              </div>
+              <div class="trend-bar-bg">
+                <div class="trend-bar-fill" style="width: 65%;"></div>
+              </div>
+            </div>
+            <div class="trend-item">
+              <div class="trend-header">
+                <span>Project Management (Agile/Scrum)</span>
+                <span class="trend-demand badge badge-muted">Steady</span>
+              </div>
+              <div class="trend-bar-bg">
+                <div class="trend-bar-fill" style="width: 60%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="opp-recommendation">
+            <strong>💡 Personalised Tip:</strong> Based on your department and registered events, we recommend exploring
+            <em>AI/ML internships</em> and attending upcoming <em>Data Science workshops</em> listed under campus
+            events.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    Auth.requireAuth();
+    // Live fetch careers from Remotive public API, fallback to local sample API
+    async function loadCareers() {
+      const listEl = document.getElementById('career-list');
+      const statusEl = document.getElementById('stat-status');
+      const remotive = 'https://remotive.com/api/remote-jobs';
+      statusEl.textContent = 'Syncing...';
+
+      try {
+        // Try Remotive first
+        const res = await fetch(remotive);
+        if (!res.ok) throw new Error('Remotive fetch failed');
+        const data = await res.json();
+        const jobs = data.jobs || [];
+
+        renderJobs(jobs, 'Remotive', remotive);
+        statusEl.textContent = 'Live (Remotive)';
+        document.getElementById('view-all').onclick = () => window.open(remotive, '_blank');
+        return;
+      } catch (err) {
+        console.warn('Remotive failed, falling back to local sample API', err);
+      }
+
+      // Fallback to local sample
+      try {
+        const res2 = await fetch('backend/api/careers/list.php');
+        const data2 = await res2.json();
+        if (!data2.success) throw new Error('Local API failed');
+        const jobs = data2.data.jobs || [];
+        renderJobs(jobs, 'Local Sample', data2.data.meta.endpoint || 'backend/api/careers/list.php');
+        statusEl.textContent = 'Live (Local)';
+        document.getElementById('view-all').onclick = () => window.open(data2.data.meta.endpoint || 'backend/api/careers/list.php', '_blank');
+      } catch (err) {
+        statusEl.textContent = 'Error';
+        listEl.innerHTML = `<li class="opp-item" style="text-align:center;color:var(--danger);">Could not load opportunities.</li>`;
+        console.error(err);
+      }
+    }
+
+    function renderJobs(jobs, sourceName, sourceEndpoint) {
+      const listEl = document.getElementById('career-list');
+      if (!jobs || jobs.length === 0) {
+        listEl.innerHTML = '<li class="opp-item" style="text-align:center;color:var(--text-muted);">No opportunities available.</li>';
+        return;
+      }
+
+      document.getElementById('stat-internships').textContent = jobs.filter(j=>/intern/i.test(j.title||'')).length || jobs.length;
+      document.getElementById('stat-scholarships').textContent = jobs.filter(j=>/scholar/i.test(j.title||'')).length;
+
+      listEl.innerHTML = jobs.slice(0, 20).map(j => {
+        const title = j.title || j.job_title || '';
+        const company = j.company_name || j.company || j.source || '';
+        const tag = j.category || (j.tags && j.tags[0]) || '';
+        const url = j.url || j.link || '#';
+        const posted = j.publication_date || j.posted_at || j.posted || null;
+        const age = posted ? timeAgo(new Date(posted)) : '';
+        return `<li class="opp-item">
+                  <div>
+                    <div class="opp-title"><a href="${escapeHtml(url)}" target="_blank" style="color:inherit;text-decoration:none;">${escapeHtml(title)}</a></div>
+                    <div class="opp-meta">Source: ${escapeHtml(sourceName)} • ${escapeHtml(company)} • Tag: ${escapeHtml(tag)}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="opp-age">${age}</span>
+                    <a class="btn btn-primary" href="${escapeHtml(url)}" target="_blank" style="padding:6px 10px;border-radius:8px;">Apply</a>
+                  </div>
+                </li>`;
+      }).join('');
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;" })[c]); }
+    function timeAgo(d){
+      const sec = Math.floor((Date.now() - new Date(d).getTime())/1000);
+      if (sec < 60) return sec+'s ago';
+      const m = Math.floor(sec/60); if (m<60) return m+'m ago';
+      const h = Math.floor(m/60); if (h<24) return h+'h ago';
+      const days = Math.floor(h/24); return days+'d ago';
+    }
+
+    loadCareers();
+    // Load scholarships from configured integrations (Administrator/backend/api/integrations/get.php)
+    async function loadScholarships() {
+      const listEl = document.getElementById('scholarship-list');
+      const statusEl = document.getElementById('sch-status');
+      const sourceEl = document.getElementById('sch-source');
+      try {
+        listEl.innerHTML = '<li class="opp-item" style="text-align:center;color:var(--text-muted);">Loading scholarships…</li>';
+        // Fetch integrations from admin config
+        const res = await fetch('../Administrator/backend/api/integrations/get.php');
+        const json = await res.json();
+        const apis = json.data || [];
+        const schApis = apis.filter(a => a.type === 'scholarships');
+        if (!schApis.length) {
+          // fallback to local sample
+          await fetchLocalScholarships();
+          return;
+        }
+
+        let found = false;
+        for (const api of schApis) {
+          try {
+            const r = await fetch(api.endpoint);
+            if (!r.ok) throw new Error('Status ' + r.status);
+            const data = await r.json();
+            // try to find array in response
+            let items = null;
+            if (Array.isArray(data.scholarships)) items = data.scholarships;
+            else if (Array.isArray(data.data)) items = data.data;
+            else if (Array.isArray(data.results)) items = data.results;
+            else {
+              // try finding first array value
+              for (const k in data) if (Array.isArray(data[k])) { items = data[k]; break; }
+            }
+            if (!items || !items.length) throw new Error('No items');
+
+            // render items
+            listEl.innerHTML = items.slice(0,20).map(it => {
+              const title = it.title || it.name || it.scholarship_title || '';
+              const source = it.source || it.provider || api.name || '';
+              const link = it.url || it.link || it.apply_url || '#';
+              const posted = it.posted_at || it.date || it.publication_date || null;
+              const age = posted ? timeAgo(new Date(posted)) : '';
+              return `<li class="opp-item">
+                        <div>
+                          <div class="opp-title"><a href="${escapeHtml(link)}" target="_blank" style="color:inherit;text-decoration:none;">${escapeHtml(title)}</a></div>
+                          <div class="opp-meta">Source: ${escapeHtml(source)} • Tag: ${escapeHtml(it.tag || it.category || '')}</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:12px;">
+                          <span class="opp-age">${age}</span>
+                          <a class="btn btn-primary" href="${escapeHtml(link)}" target="_blank" style="padding:6px 10px;border-radius:8px;">Apply</a>
+                        </div>
+                      </li>`;
+            }).join('');
+
+            statusEl.textContent = 'Live';
+            sourceEl.textContent = api.name;
+            document.getElementById('sch-view-all').onclick = () => window.open(api.endpoint, '_blank');
+            found = true;
+            break; // stop at first successful
+          } catch (err) {
+            console.warn('Scholarship API failed', api.endpoint, err);
+            continue;
+          }
+        }
+
+        if (!found) {
+          // fallback
+          await fetchLocalScholarships();
+        }
+      } catch (err) {
+        console.error(err);
+        await fetchLocalScholarships();
+      }
+    }
+
+    async function fetchLocalScholarships() {
+      const listEl = document.getElementById('scholarship-list');
+      try {
+        const r = await fetch('backend/api/scholarships/list.php');
+        const d = await r.json();
+        const items = d.data.scholarships || [];
+        if (!items.length) { listEl.innerHTML = '<li class="opp-item" style="text-align:center;color:var(--text-muted);">No scholarships found.</li>'; return; }
+        listEl.innerHTML = items.map(it => {
+          const age = it.posted_at ? timeAgo(new Date(it.posted_at)) : '';
+          return `<li class="opp-item">
+                    <div>
+                      <div class="opp-title"><a href="${escapeHtml(it.link)}" target="_blank" style="color:inherit;text-decoration:none;">${escapeHtml(it.title)}</a></div>
+                      <div class="opp-meta">Source: ${escapeHtml(it.source)} • Tag: ${escapeHtml(it.tag)}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                      <span class="opp-age">${age}</span>
+                      <a class="btn btn-primary" href="${escapeHtml(it.link)}" target="_blank" style="padding:6px 10px;border-radius:8px;">Apply</a>
+                    </div>
+                  </li>`;
+        }).join('');
+        document.getElementById('sch-count').textContent = items.length;
+        document.getElementById('sch-source').textContent = 'Local Sample';
+        document.getElementById('sch-status').textContent = 'Local';
+      } catch (err) {
+        listEl.innerHTML = '<li class="opp-item" style="text-align:center;color:var(--danger);">Could not load scholarships.</li>';
+      }
+    }
+
+    // Trigger scholarships load
+    loadScholarships();
+    function toggleMobileNav() {
+      const nav = document.getElementById('mobile-nav');
+      const overlay = document.getElementById('nav-overlay');
+      const btn = document.getElementById('hamburger');
+      const isOpen = nav.classList.toggle('open');
+      overlay.style.display = isOpen ? 'block' : 'none';
+      setTimeout(() => overlay.classList.toggle('open', isOpen), 10);
+      btn.classList.toggle('open', isOpen);
+    }
+    function closeMobileNav() {
+      document.getElementById('mobile-nav').classList.remove('open');
+      const o = document.getElementById('nav-overlay');
+      o.classList.remove('open');
+      setTimeout(() => o.style.display = 'none', 250);
+      document.getElementById('hamburger').classList.remove('open');
+    }
+  </script>
+</body>
+
+</html>

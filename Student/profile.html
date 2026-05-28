@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Profile – UniEvents | Student Portal</title>
+  <meta name="description" content="Manage your student profile and account settings." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .profile-header {
+      background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(6,182,212,0.12));
+      border: 1px solid rgba(124,58,237,0.25);
+      border-radius: var(--radius-xl);
+      padding: 2rem 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    .profile-avatar-large {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 4px rgba(124,58,237,0.3), var(--shadow-md);
+    }
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    .profile-sidebar { display: flex; flex-direction: column; gap: 0.25rem; }
+    .profile-nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem; font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .profile-nav-item:hover   { background: var(--bg-card); color: var(--text-primary); }
+    .profile-nav-item.active  { background: rgba(124,58,237,0.15); color: var(--primary-light); }
+    .profile-panel { display: none; }
+    .profile-panel.active { display: block; }
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary-light);
+      cursor: pointer;
+    }
+    .skill-tag:hover { background: rgba(239,68,68,0.15); border-color: var(--danger); color: #FCA5A5; }
+    @media (max-width: 900px) { .profile-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div id="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">🎓</div>
+      UniEvents
+    </div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="events.html">Events</a>
+      <a href="create_event.html">Create Event</a>
+      <a href="my_events.html">My Events</a>
+      <a href="career_opportunities.html">Careers</a>
+      
+    </div>
+    <div class="nav-actions">
+      <div class="nav-avatar" id="nav-avatar" onclick="window.location.href='profile.html'"></div>
+      <button class="btn btn-ghost btn-sm" onclick="Auth.logout()">Sign Out</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav-overlay" id="nav-overlay" onclick="closeMobileNav()"></div>
+  <div class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-header">
+      <div class="mobile-nav-brand"><span>🎓</span> UniEvents</div>
+      <button class="mobile-nav-close" onclick="closeMobileNav()">✕</button>
+    </div>
+    <div class="mobile-nav-section">Navigation</div>
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="events.html">📅 Browse Events</a>
+    <a href="create_event.html">✏️ Create Event</a>
+    <a href="my_events.html">📋 My Events</a>
+    <a href="career_opportunities.html">💼 Careers</a>
+    
+    <a href="profile.html" class="active">👤 Profile</a>
+    <div class="mobile-nav-footer">
+      <div class="mobile-nav-item" onclick="Auth.logout()" style="color:var(--danger);">🚪 Sign Out</div>
+    </div>
+  </div>
+
+  <div class="page-wrapper">
+    <div class="container">
+
+      <!-- Profile Header -->
+      <div class="profile-header">
+        <div class="profile-avatar-large" id="profile-big-avatar"></div>
+        <div>
+          <h1 id="profile-name" style="font-family:'Outfit',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:4px;"></h1>
+          <div style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:10px;">
+            <span id="profile-dept"></span> · Student · Addis Ababa University
+          </div>
+          
+        </div>
+        <div style="margin-left:auto;">
+          <button class="btn btn-outline" onclick="showPanel('edit')">✏️ Edit Profile</button>
+        </div>
+      </div>
+
+      <div class="profile-layout">
+        <!-- Sidebar Nav -->
+        <div class="profile-sidebar">
+          <div class="profile-nav-item active" id="pnav-overview"  onclick="showPanel('overview')">👤 Overview</div>
+          <div class="profile-nav-item"        id="pnav-edit"      onclick="showPanel('edit')">✏️ Edit Profile</div>
+          <div class="profile-nav-item"        id="pnav-security"  onclick="showPanel('security')">🔒 Password &amp; Security</div>
+          <div class="profile-nav-item"        id="pnav-prefs"     onclick="showPanel('prefs')">🔔 Notifications</div>
+          <div class="divider"></div>
+          <div class="profile-nav-item" style="color:var(--danger);" onclick="confirmLogout()">🚪 Sign Out</div>
+        </div>
+
+        <!-- Panels -->
+        <div>
+
+          <!-- Overview Panel -->
+          <div class="profile-panel active" id="panel-overview">
+            <div style="display:flex;flex-direction:column;gap:1.5rem;">
+              <!-- Stats -->
+              <div class="card">
+                <h3 style="font-weight:700;margin-bottom:1.25rem;">📊 Activity Overview</h3>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;">
+                  <div style="text-align:center;">
+                    <div style="font-family:'Outfit',sans-serif;font-size:2rem;font-weight:800;color:var(--primary-light);">3</div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);">Events Organized</div>
+                  </div>
+                  <div style="text-align:center;">
+                    <div style="font-family:'Outfit',sans-serif;font-size:2rem;font-weight:800;color:var(--accent-light);" id="ov-reg">0</div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);">Events Registered</div>
+                  </div>
+                  <div style="text-align:center;">
+                    <div style="font-family:'Outfit',sans-serif;font-size:2rem;font-weight:800;color:#34D399;">2</div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);">Events Attended</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- About -->
+              <div class="card">
+                <h3 style="font-weight:700;margin-bottom:1rem;">📋 About</h3>
+                <div style="display:flex;flex-direction:column;gap:10px;font-size:0.9rem;">
+                  <div style="display:flex;gap:12px;align-items:center;">
+                    <span style="width:24px;text-align:center;">✉️</span>
+                    <span id="profile-email" style="color:var(--text-secondary);"></span>
+                  </div>
+                  <div style="display:flex;gap:12px;align-items:center;">
+                    <span style="width:24px;text-align:center;">🏛️</span>
+                    <span id="profile-dept-2" style="color:var(--text-secondary);"></span>
+                  </div>
+                  <div style="display:flex;gap:12px;align-items:center;">
+                    <span style="width:24px;text-align:center;">🎓</span>
+                    <span style="color:var(--text-secondary);">Addis Ababa University</span>
+                  </div>
+                  <div style="display:flex;gap:12px;align-items:center;">
+                    <span style="width:24px;text-align:center;">📅</span>
+                    <span style="color:var(--text-secondary);">Member since January 2025</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interests -->
+              <div class="card">
+                <h3 style="font-weight:700;margin-bottom:1rem;">🏷️ Interests &amp; Skills</h3>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;" id="interests-list">
+                  <span class="skill-tag" title="Click to remove">💻 Programming</span>
+                  <span class="skill-tag" title="Click to remove">🤖 AI &amp; Machine Learning</span>
+                  <span class="skill-tag" title="Click to remove">🎤 Public Speaking</span>
+                  <span class="skill-tag" title="Click to remove">📊 Data Analysis</span>
+                  <span class="skill-tag" title="Click to remove">🎨 Design</span>
+                  <button class="btn btn-ghost btn-sm" onclick="showToast('Interest tags saved!','success')">+ Add Interest</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Profile Panel -->
+          <div class="profile-panel" id="panel-edit">
+            <div class="card card-lg">
+              <h3 style="font-weight:700;margin-bottom:1.5rem;">✏️ Edit Profile</h3>
+              <form id="editProfileForm" onsubmit="saveProfile(event)">
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input class="form-control" type="text" id="edit-name" placeholder="Abebe Kebede" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">University Email</label>
+                    <input class="form-control" type="email" id="edit-email" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Department</label>
+                  <select class="form-control" id="edit-dept">
+                    <option>Computer Science</option>
+                    <option>Electrical Engineering</option>
+                    <option>Business Administration</option>
+                    <option>Medicine</option>
+                    <option>Law</option>
+                    <option>Social Sciences</option>
+                    <option>Natural Sciences</option>
+                    <option>Arts &amp; Humanities</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Year of Study</label>
+                  <select class="form-control" id="edit-year">
+                    <option>1st Year</option>
+                    <option>2nd Year</option>
+                    <option>3rd Year</option>
+                    <option>4th Year</option>
+                    <option>5th Year</option>
+                    <option>Postgraduate</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Bio</label>
+                  <textarea class="form-control" rows="3" id="edit-bio" placeholder="Tell us a bit about yourself…"></textarea>
+                </div>
+                <div class="d-flex justify-between mt-3">
+                  <button type="button" class="btn btn-outline" onclick="showPanel('overview')">Cancel</button>
+                  <button type="submit" class="btn btn-primary" id="save-btn">Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Security Panel -->
+          <div class="profile-panel" id="panel-security">
+            <div class="card card-lg">
+              <h3 style="font-weight:700;margin-bottom:1.5rem;">🔒 Password &amp; Security</h3>
+              <form onsubmit="changePassword(event)">
+                <div class="form-group">
+                  <label class="form-label">Current Password</label>
+                  <div class="input-group">
+                    <span class="input-icon">🔒</span>
+                    <input class="form-control" type="password" id="curr-pass" placeholder="Your current password" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">New Password</label>
+                  <div class="input-group">
+                    <span class="input-icon">🔑</span>
+                    <input class="form-control" type="password" id="new-pass" placeholder="Min. 8 characters" required minlength="8" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Confirm New Password</label>
+                  <div class="input-group">
+                    <span class="input-icon">🔑</span>
+                    <input class="form-control" type="password" id="conf-pass" placeholder="Repeat new password" required minlength="8" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="pass-btn">Update Password</button>
+              </form>
+
+              <div class="divider"></div>
+              <h4 style="font-weight:700;margin-bottom:1rem;">🛡️ Security Settings</h4>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <div style="font-weight:600;font-size:0.9rem;">Login Notifications</div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);">Get notified of new sign-ins</div>
+                  </div>
+                  <label style="position:relative;display:inline-block;width:40px;height:22px;cursor:pointer;">
+                    <input type="checkbox" checked style="opacity:0;width:0;height:0;" onchange="showToast('Setting updated.','success')">
+                    <span style="position:absolute;inset:0;background:#3B82F6;border-radius:99px;transition:0.3s;"></span>
+                  </label>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <div style="font-weight:600;font-size:0.9rem;">Session Timeout</div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);">Auto sign-out after 30 mins of inactivity</div>
+                  </div>
+                  <label style="position:relative;display:inline-block;width:40px;height:22px;cursor:pointer;">
+                    <input type="checkbox" style="opacity:0;width:0;height:0;" onchange="showToast('Setting updated.','success')">
+                    <span style="position:absolute;inset:0;background:rgba(255,255,255,0.1);border-radius:99px;transition:0.3s;"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications Prefs Panel -->
+          <div class="profile-panel" id="panel-prefs">
+            <div class="card card-lg">
+              <h3 style="font-weight:700;margin-bottom:1.5rem;">🔔 Notification Preferences</h3>
+              <div style="display:flex;flex-direction:column;gap:16px;">
+                <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Event Notifications</div>
+                <div class="notif-row" data-label="Event approval / rejection" data-desc="Get notified when your proposal gets a decision" checked></div>
+                <div class="notif-row" data-label="Event reminders"            data-desc="24-hour reminder before events you're registered for"></div>
+                <div class="notif-row" data-label="New events in your department" data-desc="Get alerted when new events match your interests"></div>
+                <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-top:4px;">System Notifications</div>
+                <div class="notif-row" data-label="Account alerts" data-desc="Security notices and important account updates"></div>
+                <div class="notif-row" data-label="System announcements" data-desc="University-wide announcements"></div>
+              </div>
+              <button class="btn btn-primary mt-3" onclick="showToast('Notification preferences saved!','success')">Save Preferences</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    const user = Auth.requireAuth();
+    renderNavUser();
+
+    // Populate profile
+    function populateProfile() {
+      const initials = user.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+      document.getElementById('profile-big-avatar').textContent = initials;
+      document.getElementById('profile-name').textContent    = user.name;
+      document.getElementById('profile-email').textContent   = user.email;
+      document.getElementById('profile-dept').textContent    = user.dept || 'Computer Science';
+      document.getElementById('profile-dept-2').textContent  = user.dept || 'Computer Science';
+      document.getElementById('ov-reg').textContent          = getUserRegistrations().length;
+
+      // Prefill edit form
+      document.getElementById('edit-name').value = user.name;
+      document.getElementById('edit-email').value = user.email;
+      document.getElementById('edit-dept').value = user.dept || 'Computer Science';
+      document.getElementById('edit-year').value = user.year || '1st Year';
+      document.getElementById('edit-bio').value = user.bio || '';
+    }
+    populateProfile();
+
+    function showPanel(name) {
+      ['overview','edit','security','prefs'].forEach(p => {
+        const panel = document.getElementById(`panel-${p}`);
+        const nav = document.getElementById(`pnav-${p}`);
+        if (panel) panel.classList.toggle('active', p === name);
+        if (nav) nav.classList.toggle('active', p === name);
+      });
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const name  = document.getElementById('edit-name').value;
+      const email = document.getElementById('edit-email').value;
+      const dept  = document.getElementById('edit-dept').value;
+      const year  = document.getElementById('edit-year').value;
+      const bio   = document.getElementById('edit-bio').value;
+
+      const btn = document.getElementById('save-btn');
+      btn.disabled = true; btn.textContent = 'Saving…';
+
+      try {
+        const res = await fetch('backend/api/users/update_profile.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + user.token
+          },
+          body: JSON.stringify({ name, email, department: dept, year_of_study: year, bio })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message);
+
+        Auth.setUser(data.data.user);
+        showToast('Profile updated successfully!', 'success');
+        setTimeout(() => window.location.reload(), 900);
+      } catch (err) {
+        showToast(err.message, 'danger');
+        btn.disabled = false; btn.textContent = 'Save Changes';
+      }
+    }
+
+    async function changePassword(e) {
+      e.preventDefault();
+      const cp = document.getElementById('curr-pass').value;
+      const np = document.getElementById('new-pass').value;
+      const conf = document.getElementById('conf-pass').value;
+
+      if (np !== conf) { showToast('Passwords do not match.', 'danger'); return; }
+      
+      const btn = document.getElementById('pass-btn');
+      btn.disabled = true; btn.textContent = 'Updating…';
+
+      try {
+        const res = await fetch('backend/api/auth/change_password.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + user.token
+          },
+          body: JSON.stringify({ current_password: cp, new_password: np })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message);
+
+        showToast('Password changed successfully! 🔒', 'success');
+        document.getElementById('curr-pass').value = '';
+        document.getElementById('new-pass').value = '';
+        document.getElementById('conf-pass').value = '';
+      } catch (err) {
+        showToast(err.message, 'danger');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Update Password';
+      }
+    }
+
+    function confirmLogout() {
+      if (confirm('Are you sure you want to sign out?')) Auth.logout();
+    }
+
+    // Render notification rows
+    document.querySelectorAll('.notif-row').forEach(row => {
+      const isChecked = row.hasAttribute('checked');
+      row.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-weight:600;font-size:0.9rem;">${row.dataset.label}</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">${row.dataset.desc}</div>
+          </div>
+          <label style="position:relative;display:inline-block;width:40px;height:22px;cursor:pointer;">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} style="opacity:0;width:0;height:0;">
+            <span style="position:absolute;inset:0;background:${isChecked ? '#3B82F6' : 'rgba(255,255,255,0.1)'};border-radius:99px;transition:0.3s;"></span>
+          </label>
+        </div>`;
+      row.querySelector('input').addEventListener('change', function() {
+        this.nextElementSibling.style.background = this.checked ? '#3B82F6' : 'rgba(255,255,255,0.1)';
+      });
+    });
+  </script>
+  <script>
+    function toggleMobileNav() {
+      const nav = document.getElementById('mobile-nav');
+      const overlay = document.getElementById('nav-overlay');
+      const btn = document.getElementById('hamburger');
+      const isOpen = nav.classList.toggle('open');
+      overlay.style.display = isOpen ? 'block' : 'none';
+      setTimeout(() => overlay.classList.toggle('open', isOpen), 10);
+      btn.classList.toggle('open', isOpen);
+    }
+    function closeMobileNav() {
+      document.getElementById('mobile-nav').classList.remove('open');
+      const o = document.getElementById('nav-overlay');
+      o.classList.remove('open');
+      setTimeout(() => o.style.display = 'none', 250);
+      document.getElementById('hamburger').classList.remove('open');
+    }
+  </script>
+</body>
+</html>
